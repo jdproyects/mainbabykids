@@ -298,14 +298,14 @@ function drawRevs(list){const el=$("#revs");if(!el)return;const r=list&&list.len
 async function loadRevs(){if(!REVIEWS_CSV){drawRevs(DEMO_REVIEWS);return}
  try{const r=await fetch(REVIEWS_CSV+(REVIEWS_CSV.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;
   const rows=parseCSV(await r.text());const H=rows[0].map(hk),ix=n=>H.indexOf(n),g=(row,n)=>(ix(n)<0?"":(row[ix(n)]||"")).trim();
-  const list=rows.slice(1).filter(row=>/^(si|s|1|true|yes)$/i.test(g(row,"aprobado"))&&g(row,"nombre")&&g(row,"comentario")).map(row=>({nombre:g(row,"nombre"),estrellas:g(row,"estrellas"),comentario:g(row,"comentario")}));
+  const list=rows.slice(1).filter(row=>g(row,"nombre")&&g(row,"comentario")).map(row=>({nombre:g(row,"nombre"),estrellas:g(row,"estrellas"),comentario:g(row,"comentario")}));
   drawRevs(list)}catch(e){drawRevs(DEMO_REVIEWS)}}
 function setStars(v){revStars=v;document.querySelectorAll("#rs button").forEach(b=>b.classList.toggle("on",+b.dataset.v<=v))}
 async function sendRev(){const nombre=$("#rn").value.trim(),comentario=$("#rc").value.trim(),msg=$("#rmsg"),btn=$("#rbtn");
  if(!nombre||!comentario){msg.style.color="var(--coral)";msg.textContent="Completá tu nombre y tu comentario antes de enviar.";return}
  btn.disabled=true;btn.textContent="Enviando…";msg.style.color="var(--mut)";msg.textContent="";
  try{await fetch(REVIEWS_API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({nombre,estrellas:revStars,comentario})});
-  $("#rn").value="";$("#rc").value="";setStars(5);msg.style.color="#25a24a";msg.textContent="¡Gracias por tu reseña! La vamos a publicar apenas sea revisada."}
+  $("#rn").value="";$("#rc").value="";setStars(5);msg.style.color="#25a24a";msg.textContent="¡Gracias por tu reseña! Ya se está guardando y aparecerá en breve."}
  catch(e){msg.style.color="var(--coral)";msg.textContent="No se pudo enviar ahora. Probá de nuevo en unos segundos."}
  btn.disabled=false;btn.textContent="Enviar reseña"}
 async function init(){save();const h=location.hash.slice(1);go(["productos","contacto"].includes(h)?h:"inicio");loadRevs();
