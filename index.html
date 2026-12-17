@@ -117,11 +117,11 @@ label{font-size:14px;color:var(--mut)}
   <input id="rn" placeholder="Ej. María Gómez" maxlength="60">
   <label>Calificación</label>
   <div class="stars-pick" id="rs" role="group" aria-label="Elegir estrellas">
-   <button type="button" data-v="1" onclick="setStars(1)" class="on" aria-label="1 estrella">★</button>
-   <button type="button" data-v="2" onclick="setStars(2)" class="on" aria-label="2 estrellas">★</button>
-   <button type="button" data-v="3" onclick="setStars(3)" class="on" aria-label="3 estrellas">★</button>
-   <button type="button" data-v="4" onclick="setStars(4)" class="on" aria-label="4 estrellas">★</button>
-   <button type="button" data-v="5" onclick="setStars(5)" class="on" aria-label="5 estrellas">★</button>
+   <button type="button" data-v="1" onclick="setStars(1)" aria-label="1 estrella">★</button>
+   <button type="button" data-v="2" onclick="setStars(2)" aria-label="2 estrellas">★</button>
+   <button type="button" data-v="3" onclick="setStars(3)" aria-label="3 estrellas">★</button>
+   <button type="button" data-v="4" onclick="setStars(4)" aria-label="4 estrellas">★</button>
+   <button type="button" data-v="5" onclick="setStars(5)" aria-label="5 estrellas">★</button>
   </div>
   <label>Tu comentario</label>
   <textarea id="rc" placeholder="Contanos qué te pareció tu compra…" maxlength="400"></textarea>
@@ -174,7 +174,7 @@ const $=s=>document.querySelector(s);
 const money=n=>"$"+n.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const wa=(t)=>"https://wa.me/"+CFG.whatsapp+(t?"?text="+encodeURIComponent(t):"");
 const stk=(p,t)=>p.stock&&t in p.stock?p.stock[t]:(p.usado?1:99);const out=p=>p.talles.every(t=>stk(p,t)<1);
-let cat="Todos",cart=[],cur=null,selSize=null,selImg=0,revStars=5;
+let cat="Todos",cart=[],cur=null,selSize=null,selImg=0,revStars=0;
 try{cart=JSON.parse(localStorage.getItem("cart")||"[]")}catch(e){cart=[]}
 const save=()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}$("#cnt").textContent=cart.reduce((a,b)=>a+b.q,0)};
 $("#phone").textContent=CFG.telefono;$("#waC").href=wa("¡Hola! Quisiera hacer una consulta.");$("#waF").href=wa("¡Hola! Quisiera hacer una consulta.");$("#mapL").href=CFG.mapa;$("#igC").href=CFG.instagram;$("#igT").href=CFG.instagram;
@@ -302,10 +302,10 @@ async function loadRevs(){if(!REVIEWS_CSV){drawRevs(DEMO_REVIEWS);return}
   drawRevs(list)}catch(e){drawRevs(DEMO_REVIEWS)}}
 function setStars(v){revStars=v;document.querySelectorAll("#rs button").forEach(b=>b.classList.toggle("on",+b.dataset.v<=v))}
 async function sendRev(){const nombre=$("#rn").value.trim(),comentario=$("#rc").value.trim(),msg=$("#rmsg"),btn=$("#rbtn");
- if(!nombre||!comentario){msg.style.color="var(--coral)";msg.textContent="Completá tu nombre y tu comentario antes de enviar.";return}
+ if(!nombre||!comentario||!revStars){msg.style.color="var(--coral)";msg.textContent="Completá tu nombre, elegí las estrellas y escribí tu comentario.";return}
  btn.disabled=true;btn.textContent="Enviando…";msg.style.color="var(--mut)";msg.textContent="";
  try{await fetch(REVIEWS_API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({nombre,estrellas:revStars,comentario})});
-  $("#rn").value="";$("#rc").value="";setStars(5);msg.style.color="#25a24a";msg.textContent="¡Gracias por tu reseña! Ya se está guardando y aparecerá en breve."}
+  $("#rn").value="";$("#rc").value="";setStars(0);msg.style.color="#25a24a";msg.textContent="¡Gracias por tu reseña! Ya se está guardando y aparecerá en breve."}
  catch(e){msg.style.color="var(--coral)";msg.textContent="No se pudo enviar ahora. Probá de nuevo en unos segundos."}
  btn.disabled=false;btn.textContent="Enviar reseña"}
 async function init(){save();const h=location.hash.slice(1);go(["productos","contacto"].includes(h)?h:"inicio");loadRevs();
