@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>MiAn Baby &amp; Kids · Ropa para bebés y niños</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#f9f6ef;--card:#fff;--tx:#263749;--mut:#66758a;--line:#e6e0d3;--ac:#263749;--acx:#fff;--blue:#a8b9c1;--sky:#e3eaee;--sand:#f8e9c8;--earth:#e6a841;--coral:#d87c63}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161f;--card:#1b2130;--tx:#eef1f7;--mut:#9aa4bb;--line:#2c3447;--ac:#8fb4cc;--acx:#10182a;--sky:#223244;--sand:#3a3225;--earth:#e6a841;--coral:#e58e75}}
@@ -75,7 +76,7 @@ textarea{width:100%;font:inherit;padding:11px;border:1px solid var(--line);borde
 .card img,.gal img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;display:block}
 .card .i{padding:10px 12px 12px}.card b{display:block}.card small{color:var(--mut)}.price{font-weight:700;margin-top:4px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:12px}nav button.on{color:var(--tx);font-weight:700}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:11px}nav button.on{color:var(--tx);font-weight:700}
 nav i{display:block;font-style:normal;font-size:20px}nav .bd{position:relative}nav .bd span{position:absolute;top:-4px;margin-left:6px;background:var(--coral);color:#fff;border-radius:10px;font-size:11px;padding:0 6px}
 .wa{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:11;width:54px;height:54px;border-radius:50%;background:#25a24a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
@@ -93,6 +94,15 @@ label{font-size:14px;color:var(--mut)}
 .ph{position:relative}.bd2{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.93);color:#263749;border:1px solid #e6e0d3;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:800;letter-spacing:.3px}.bd2{padding:4px 7px}.bd2 img{width:auto;aspect-ratio:auto;height:20px;display:block}
 .tag{display:inline-block;background:var(--coral);color:#fff;border-radius:6px;font-size:11px;padding:1px 7px;margin-bottom:4px}.cat.u{grid-column:1/-1;background:var(--coral);color:#fff}.cat.u small{color:#fff;opacity:.92}.chip.u{border-color:var(--coral);color:var(--coral)}.chip.u.on{background:var(--coral);border-color:var(--coral);color:#fff}.ub{background:var(--sand);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--tx)}
 .btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}.zl{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0}.zl i{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.sum div{display:flex;justify-content:space-between;padding:2px 0}.sum .tt{font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+
+/* Mi Cuenta / Pedidos */
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-weight:600}.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.ord{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ord-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.st-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:var(--sand);color:var(--tx)}
+.st-pill.ent{background:#d4edda;color:#155724}.st-pill.cam{background:#d1ecf1;color:#0c5460}.st-pill.can{background:#f8d7da;color:#721c24}
+.trk{display:flex;gap:4px;margin:10px 0 8px}.trk i{flex:1;height:6px;border-radius:4px;background:var(--line);font-style:normal}.trk i.on{background:#25a24a}
+.trk-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-bottom:8px}
 
 /* Footer estilo Baby Gino's */
 .site-footer{margin-top:40px;background:var(--sky);border-top:1px solid var(--line);padding:32px 16px 24px;color:var(--tx)}
@@ -159,6 +169,10 @@ label{font-size:14px;color:var(--mut)}
  <h2 class="t">Sobre nosotros</h2>
  <div class="ib"><p style="margin:0 0 8px"><b>MiAn Baby &amp; Kids</b> es una tienda online de ropa para bebés y niños de 0 a 14 años.</p><p style="margin:0 0 8px">Elegimos prendas cómodas, lindas y de buena calidad para acompañar cada etapa. Hacemos envíos a todo el país y te atendemos personalmente por WhatsApp, de lunes a domingo.</p><p style="margin:0">Gracias por confiar en nosotros. 🧸</p></div>
 </section>
+<section class="view" id="v-cuenta">
+ <h2 class="t">Mi Cuenta</h2>
+ <div id="auth-box"></div>
+</section>
 </main>
 <footer class="site-footer">
  <div class="ft-in">
@@ -182,6 +196,7 @@ label{font-size:14px;color:var(--mut)}
    <button class="flk" onclick="cat='Todos';go('productos')">Productos</button>
    <button class="flk" onclick="cat=USED;go('productos')">Used Clothing</button>
    <button class="flk" onclick="go('inicio');setTimeout(()=>document.getElementById('t-talles').scrollIntoView({behavior:'smooth'}),80)">Tabla de talles</button>
+   <button class="flk" onclick="go('cuenta')">Mi cuenta</button>
    <button class="flk" onclick="go('contacto')">Contáctanos</button>
   </div>
   <div class="ft-col">
@@ -197,7 +212,7 @@ label{font-size:14px;color:var(--mut)}
  </div>
 </footer>
 <a class="wa" id="waF" target="_blank" rel="noopener" aria-label="WhatsApp">✆</a>
-<nav><button id="n-inicio" onclick="go('inicio')"><i>⌂</i>Inicio</button><button id="n-productos" onclick="go('productos')"><i>▦</i>Productos</button><button onclick="openCart()"><i class="bd">🛒<span id="cnt">0</span></i>Carrito</button><button id="n-contacto" onclick="go('contacto')"><i>✉</i>Contacto</button></nav>
+<nav><button id="n-inicio" onclick="go('inicio')"><i>⌂</i>Inicio</button><button id="n-productos" onclick="go('productos')"><i>▦</i>Productos</button><button onclick="openCart()"><i class="bd">🛒<span id="cnt">0</span></i>Carrito</button><button id="n-cuenta" onclick="go('cuenta')"><i>👤</i>Cuenta</button><button id="n-contacto" onclick="go('contacto')"><i>✉</i>Contacto</button></nav>
 <div class="sheet" id="sP"><div class="panel" id="pP"></div></div>
 <div class="sheet" id="sC"><div class="panel" id="pC"></div></div>
 <script>
@@ -205,29 +220,29 @@ label{font-size:14px;color:var(--mut)}
 const CFG={nombre:"MiAn Baby & Kids",whatsapp:"5491173620908",telefono:"+54 9 11 7362-0908",
  email:"mian_baby.kids@gmail.com",
  instagram:"https://www.instagram.com/mian_baby.kids",
- mercadopago:"",  // pegar acá el link de pago de Mercado Pago cuando lo tengan
+ mercadopago:"",
  mapa:"https://maps.app.goo.gl/6KEWn4nLEmVnoAyS7?g_st=ic",
  transferencia:{alias:"anmi.store.ba",titular:"",banco:"",cbu:""}};
+/* ====== SUPABASE (solo clave pública) ====== */
+const SB_URL="https://zznykvwaczvajhdmkhsg.supabase.co";
+const SB_KEY="sb_publishable_uAeZGzoqlJ0ESD8XiZPB4A_0HhMCT-2";
+const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
+
 const CATS=[["Baby Girl","0 a 24 meses"],["Baby Boy","0 a 24 meses"],["Little Girl","2 a 5 años"],["Little Boy","2 a 5 años"],["Big Girl","6 a 14 años"],["Big Boy","6 a 14 años"]];
 const USED="Used Clothing";
-/* Link CSV de tu hoja Catalogo */
 const SHEET_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vTzRhrPa3ho0xP1ethSQvSzH1SpK6NKyiFveXFlMbvjykNlwiBAxjuwV5FBqQMn4L_P47qpLyVKKo4i/pub?gid=389897643&single=true&output=csv";
-/* Link CSV de tu hoja Resenas (columnas: Fecha, Nombre, Estrellas, Comentario, Aprobado) */
 const REVIEWS_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vTzRhrPa3ho0xP1ethSQvSzH1SpK6NKyiFveXFlMbvjykNlwiBAxjuwV5FBqQMn4L_P47qpLyVKKo4i/pub?gid=2130868961&single=true&output=csv";
-/* URL de tu Google Apps Script para guardar nuevas reseñas */
 const REVIEWS_API="https://script.google.com/macros/s/AKfycbx0umchGrxGmpBxJ06vorqn7q1agRVEbzbSaq73UUDHCImLQHeSQFK9BApEYssextQ-qQ/exec";
-const DEMO_REVIEWS=[
- {nombre:"Tu primera reseña",estrellas:5,comentario:"¡Acá van a aparecer los comentarios y estrellas de tus compradores!"}
-];
+const DEMO_REVIEWS=[{nombre:"Tu primera reseña",estrellas:5,comentario:"¡Acá van a aparecer los comentarios y estrellas de tus compradores!"}];
 let PRODUCTS=[];
 const DEMO=[{id:"REM-001",categoria:"Big Boy",producto:"Remera",modelo:"Spiderman",marca:"H&M",genero:"Niño",destacado:true,talles:["8-10"],stock:{"8-10":3},precio:15000,fotos:["fotos/REM-001_frente.jpg","fotos/REM-001_dorso.jpg"]}];
 /* ======================================== */
 const DECO={gir:"img/gir.png",ele:"img/ele.png"};document.querySelectorAll("[data-d]").forEach(i=>i.src=DECO[i.dataset.d]);
 const $=s=>document.querySelector(s);
-const money=n=>"$"+n.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>"$"+Number(n||0).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const wa=(t)=>"https://wa.me/"+CFG.whatsapp+(t?"?text="+encodeURIComponent(t):"");
 const stk=(p,t)=>p.stock&&t in p.stock?p.stock[t]:(p.usado?1:99);const out=p=>p.talles.every(t=>stk(p,t)<1);
-let cat="Todos",cart=[],cur=null,selSize=null,selImg=0,revStars=0;
+let cat="Todos",cart=[],cur=null,selSize=null,selImg=0,revStars=0,user=null,profile=null,authMode="login",orders=[];
 try{cart=JSON.parse(localStorage.getItem("cart")||"[]")}catch(e){cart=[]}
 const save=()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}$("#cnt").textContent=cart.reduce((a,b)=>a+b.q,0)};
 $("#phone").textContent=CFG.telefono;$("#waC").href=wa("¡Hola! Quisiera hacer una consulta.");$("#waF").href=wa("¡Hola! Quisiera hacer una consulta.");$("#mapL").href=CFG.mapa;$("#igC").href=CFG.instagram;$("#igT").href=CFG.instagram;
@@ -239,8 +254,8 @@ $("#mailFt").textContent=CFG.email;$("#mailFt").href="mailto:"+CFG.email;
 function subNews(e){e.preventDefault();const em=$("#nemail").value.trim(),m=$("#nmsg");if(!em)return;
  m.style.color="#25a24a";m.textContent="¡Gracias por suscribirte! Te avisaremos de novedades y promos.";$("#nemail").value=""}
 $("#cats").innerHTML=CATS.map((c,i)=>`<button class="cat ${i%2?"":"g"}" onclick="cat='${c[0]}';go('productos')">${c[0]}<small>${c[1]}</small></button>`).join("")+`<button class="cat u" onclick="cat='${USED}';go('productos')">${USED}<small>Ropa usada en excelente estado · Feria americana</small></button>`;
-function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));["inicio","productos","contacto"].forEach(k=>$("#n-"+k).classList.toggle("on",k==v));
- if(v=="productos"){drawFeat();chips();grid()}try{history.replaceState(null,"","#"+v)}catch(e){}scrollTo(0,0)}
+function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));["inicio","productos","cuenta","contacto"].forEach(k=>{const el=$("#n-"+k);if(el)el.classList.toggle("on",k==v)});
+ if(v=="productos"){drawFeat();chips();grid()}if(v=="cuenta"){drawCuenta()}try{history.replaceState(null,"","#"+v)}catch(e){}scrollTo(0,0)}
 let gen="Todas";
 function drawFeat(){const el=$("#feat");if(!el)return;const fs=PRODUCTS.filter(p=>p.destacado);if(!fs.length){el.innerHTML="";return}
  const items=fs.map(p=>`<div class="feat-item" onclick="openP('${p.id}')"><img src="${p.fotos[0]}" alt="${esc(p.producto+" "+p.modelo)}"><div class="fi"><b>${esc(p.producto+" "+p.modelo)}</b><small>${esc(p.marca||p.categoria)}</small><div class="fp">${money(p.precio)}</div></div></div>`).join("");
@@ -270,12 +285,13 @@ function openCart(){drawC();$("#sC").classList.add("on")}
 function pay(){const m=document.querySelector('input[name=pg]:checked').value=="m",t=CFG.transferencia;
  $("#pi").innerHTML=m?`<div class="box">Te enviamos el link de pago de Mercado Pago por WhatsApp.${CFG.mercadopago?`<br><a href="${CFG.mercadopago}" target="_blank" rel="noopener">Pagar ahora con Mercado Pago</a>`:""}</div>`
  :`<div class="box"><b>Datos para transferir</b><br>Alias: ${t.alias}${t.titular?"<br>Titular: "+t.titular:""}${t.banco?"<br>Banco: "+t.banco:""}${t.cbu?"<br>CBU: "+t.cbu:""}<br><small>Después enviá el comprobante por WhatsApp.</small></div>`}
+
 /* ---- Zonas y envíos (mapa de entrega) ---- */
 const ZONAS=[{"id":"caba","nombre":"CABA","costo":3000,"color":"#5f87a0","rings":[[[-58.5001,-34.55039],[-58.53066,-34.61512],[-58.52937,-34.65353],[-58.51961,-34.66067],[-58.46132,-34.70544],[-58.42466,-34.66243],[-58.41248,-34.65855],[-58.40681,-34.66044],[-58.40281,-34.65977],[-58.39835,-34.6621],[-58.39196,-34.66263],[-58.39041,-34.66094],[-58.38857,-34.66097],[-58.38518,-34.65818],[-58.37706,-34.65737],[-58.37475,-34.65741],[-58.36938,-34.65391],[-58.36917,-34.65176],[-58.36436,-34.64872],[-58.36204,-34.64858],[-58.35688,-34.64449],[-58.35852,-34.64075],[-58.35234,-34.6363],[-58.35242,-34.6339],[-58.35379,-34.62952],[-58.36495,-34.62303],[-58.36815,-34.59746],[-58.37358,-34.58098],[-58.38165,-34.57893],[-58.38852,-34.57703],[-58.39127,-34.57547],[-58.39496,-34.5742],[-58.43049,-34.55272],[-58.4583,-34.53816],[-58.46568,-34.53441],[-58.49272,-34.54671],[-58.49847,-34.54947],[-58.5001,-34.55039]]]},{"id":"z1","nombre":"Provincia Zona 1","costo":6000,"color":"#e6a841","rings":[[[-58.55375,-34.49563],[-58.5613,-34.50468],[-58.56613,-34.50855],[-58.57094,-34.52425],[-58.57976,-34.53999],[-58.5875,-34.56088],[-58.59085,-34.56882],[-58.59376,-34.57196],[-58.61917,-34.60022],[-58.62707,-34.6104],[-58.63531,-34.62],[-58.62443,-34.6411],[-58.62847,-34.64789],[-58.63084,-34.66138],[-58.60564,-34.66148],[-58.58444,-34.67976],[-58.56204,-34.68463],[-58.51294,-34.72245],[-58.50522,-34.72866],[-58.4999,-34.73656],[-58.47298,-34.77057],[-58.46169,-34.77635],[-58.45727,-34.78213],[-58.43959,-34.8044],[-58.40492,-34.78749],[-58.39805,-34.78044],[-58.34792,-34.75534],[-58.3192,-34.73945],[-58.2995,-34.72883],[-58.30207,-34.7252],[-58.27422,-34.70163],[-58.27869,-34.69552],[-58.28512,-34.69116],[-58.29259,-34.68792],[-58.32323,-34.67871],[-58.3307,-34.67543],[-58.33284,-34.67324],[-58.32314,-34.66413],[-58.33662,-34.65319],[-58.34151,-34.64578],[-58.34978,-34.63502],[-58.35256,-34.63711],[-58.35852,-34.64075],[-58.35688,-34.64449],[-58.36204,-34.64858],[-58.36436,-34.64872],[-58.36917,-34.65176],[-58.36938,-34.65391],[-58.37475,-34.65741],[-58.38518,-34.65818],[-58.38857,-34.66097],[-58.39101,-34.66098],[-58.39196,-34.66263],[-58.39835,-34.6621],[-58.40345,-34.65957],[-58.40681,-34.66044],[-58.41248,-34.65855],[-58.42466,-34.66243],[-58.46132,-34.70544],[-58.52937,-34.65353],[-58.5306,-34.61338],[-58.5001,-34.55039],[-58.46568,-34.53441],[-58.46138,-34.53007],[-58.46687,-34.52681],[-58.4697,-34.52165],[-58.47925,-34.50053],[-58.48148,-34.47916],[-58.48903,-34.47265],[-58.4986,-34.46725],[-58.50281,-34.46895],[-58.51371,-34.47483],[-58.55216,-34.49442],[-58.55375,-34.49563]]]},{"id":"z2","nombre":"Provincia Zona 2","costo":9000,"color":"#d87c63","rings":[[[-58.13192,-34.80099],[-58.13305,-34.80082],[-58.12876,-34.79786],[-58.15091,-34.77982],[-58.19348,-34.74961],[-58.22558,-34.72281],[-58.22009,-34.71716],[-58.22867,-34.70545],[-58.24274,-34.71236],[-58.25699,-34.707],[-58.27414,-34.70163],[-58.30199,-34.7252],[-58.29941,-34.72883],[-58.3582,-34.76067],[-58.39796,-34.78044],[-58.40215,-34.78718],[-58.43476,-34.8024],[-58.46161,-34.77635],[-58.47289,-34.77057],[-58.50513,-34.72866],[-58.56195,-34.68463],[-58.58435,-34.67976],[-58.60555,-34.66148],[-58.63076,-34.66138],[-58.6297,-34.65191],[-58.62838,-34.64789],[-58.6261,-34.64451],[-58.62434,-34.6411],[-58.63522,-34.62],[-58.59144,-34.56996],[-58.57976,-34.53999],[-58.57085,-34.52425],[-58.56605,-34.50855],[-58.5626,-34.50378],[-58.55207,-34.49442],[-58.50272,-34.46895],[-58.49851,-34.46725],[-58.5478,-34.42766],[-58.65903,-34.37894],[-58.72701,-34.30467],[-58.81314,-34.34514],[-58.90103,-34.44062],[-58.92715,-34.47632],[-58.84377,-34.51673],[-58.81219,-34.56763],[-58.8218,-34.58289],[-58.9914,-34.56424],[-59.01337,-34.6089],[-58.85346,-34.66854],[-58.85483,-34.69507],[-58.83218,-34.70693],[-58.80196,-34.6787],[-58.77999,-34.68548],[-58.86994,-34.78592],[-58.84042,-34.80847],[-58.75733,-34.7137],[-58.6627,-34.77618],[-58.68536,-34.85172],[-58.65171,-34.87482],[-58.63523,-34.8551],[-58.58923,-34.86919],[-58.65308,-34.92438],[-58.62287,-34.96603],[-58.5288,-34.92213],[-58.43679,-34.84158],[-58.41825,-34.85679],[-58.40658,-34.94633],[-58.34684,-34.93676],[-58.35233,-34.84834],[-58.32212,-34.81734],[-58.2926,-34.84947],[-58.24934,-34.82636],[-58.20745,-34.87257],[-58.14359,-34.81283],[-58.13192,-34.80099]]]}];
 const ENVIO={horaCorte:20};
 const COORD=/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
 function pip(pt,rings){let ins=false;for(const r of rings){for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if((yi>pt[1])!=(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)ins=!ins}}return ins}
 const zoneOf=(lat,lng)=>ZONAS.find(z=>pip([lng,lat],z.rings))||null;
 function ahoraAR(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Argentina/Buenos_Aires",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const g=t=>+p.find(x=>x.type==t).value;return{y:g("year"),m:g("month"),d:g("day"),h:g("hour")}}
@@ -317,6 +333,7 @@ function drawC(){const el=$("#pC");
  if(!cart.length){el.innerHTML=`<div class="row"><b>Tu carrito</b><button class="x" onclick="closeS('sC')">×</button></div><div class="empty">Todavía no agregaste nada.</div>`;return}
  el.innerHTML=`<div class="row"><b>Tu carrito</b><button class="x" onclick="closeS('sC')">×</button></div>`+
  cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `<div class="line"><img src="${p.fotos[0]}" alt=""><div class="g"><b>${p.producto} ${p.modelo}</b><br><small>${p.marca} · Talle ${c.t}</small><br>${money(p.precio)}</div><div class="q"><button onclick="qty('${c.k}',-1)">−</button> ${c.q} <button onclick="qty('${c.k}',1)">+</button></div></div>`}).join("")+
+ (user&&profile?`<div class="note" style="margin-top:10px;color:#25a24a">✓ Datos precargados desde tu cuenta (podés editarlos si enviás a otra dirección).</div>`:"")+
  `<label style="display:block;margin-top:14px">Nombre y apellido</label><input id="fn" autocomplete="name">
  <label>Teléfono</label><input id="ft" type="tel" autocomplete="tel">
  <label>Dirección de entrega</label>
@@ -329,16 +346,80 @@ function drawC(){const el=$("#pC");
  <label class="opt"><input type="radio" name="pg" value="t" checked onchange="pay()"> Transferencia bancaria</label>
  <label class="opt"><input type="radio" name="pg" value="m" onchange="pay()"> Mercado Pago (tarjeta, débito o dinero en cuenta)</label>
  <div id="pi"></div><div id="res"></div><button class="btn" onclick="send()">Enviar pedido por WhatsApp</button>`;
- Object.keys(sv).forEach(i=>$("#"+i).value=sv[i]);if(pm&&pm.value=="m")document.querySelector('input[name=pg][value=m]').checked=true;
+ if(Object.keys(sv).some(k=>sv[k])){Object.keys(sv).forEach(i=>$("#"+i).value=sv[i])}
+ else if(profile){$("#fn").value=profile.nombre||"";$("#ft").value=profile.telefono||"";$("#fd").value=profile.direccion||"";$("#fl").value=profile.localidad||"";$("#fx").value=profile.referencias||""}
+ if(pm&&pm.value=="m")document.querySelector('input[name=pg][value=m]').checked=true;
  pay();showShip()}
-function send(){const n=$("#fn").value.trim(),te=$("#ft").value.trim(),d=$("#fd").value.trim(),l=$("#fl").value.trim(),x=$("#fx").value.trim();
+async function send(){const n=$("#fn").value.trim(),te=$("#ft").value.trim(),d=$("#fd").value.trim(),l=$("#fl").value.trim(),x=$("#fx").value.trim();
  const bad=[["fn",n],["ft",te],["fd",d]].filter(a=>!a[1]);bad.forEach(a=>$("#"+a[0]).style.borderColor="var(--earth)");if(bad.length)return;
  if(!ship){$("#ship").innerHTML='<div class="box">Tocá “Calcular envío” para saber el costo y la fecha de entrega.</div>';return}
  const m=document.querySelector('input[name=pg]:checked').value=="m",sub=tot(),env=ship.tipo=="zona"?ship.costo:0;
- let t="¡Hola! Quiero hacer este pedido en "+CFG.nombre+":\n\n"+cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `• ${c.q} x ${p.categoria} – ${p.producto} ${p.modelo} (${p.marca}), ${p.usado?"USADA, ":""}talle ${c.t}: ${money(p.precio*c.q)}`}).join("\n")+`\n\nSubtotal: ${money(sub)}`;
+ const cod="M"+Math.floor(1000+Math.random()*9000);
+ if(sb&&user){try{
+  const itemsData=cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return{id:p.id,nombre:p.producto+" "+p.modelo,marca:p.marca,talle:c.t,cantidad:c.q,precio:p.precio}});
+  await sb.from("pedidos").insert({user_id:user.id,codigo_pedido:cod,items:itemsData,subtotal:sub,envio_costo:env,envio_zona:ship.tipo=="zona"?ship.z.nombre:(ship.tipo=="correo"?"Correo Argentino":"A confirmar"),total:sub+env,estado:"Recibido",nombre:n,telefono:te,direccion:d,localidad:l,referencias:x,metodo_pago:m?"Mercado Pago":"Transferencia bancaria"});
+  await loadOrders();
+ }catch(e){}}
+ let t="¡Hola! Quiero hacer este pedido en "+CFG.nombre+" (#"+cod+"):\n\n"+cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `• ${c.q} x ${p.categoria} – ${p.producto} ${p.modelo} (${p.marca}), ${p.usado?"USADA, ":""}talle ${c.t}: ${money(p.precio*c.q)}`}).join("\n")+`\n\nSubtotal: ${money(sub)}`;
  if(ship.tipo=="zona")t+=`\nEnvío (${ship.z.nombre}): ${money(env)}\nEntrega estimada: ${entrega()}`;else if(ship.tipo=="correo")t+=`\nEnvío por Correo Argentino: costo a confirmar`;else t+=`\nEnvío: a confirmar (no se pudo ubicar la dirección)`;
  t+=`\nTotal${ship.tipo=="zona"?"":" (sin envío)"}: ${money(sub+env)}\nForma de pago: ${m?"Mercado Pago":"Transferencia bancaria"}\n\nNombre: ${n}\nTeléfono: ${te}\nDirección: ${ship.tipo=="pend"?ship.dir:ship.dir+" (escribió: "+d+(l?", "+l:"")+")"}${x?"\nReferencias: "+x:""}`;
  window.open(wa(t),"_blank")}
+
+/* ---- Mi Cuenta (Supabase Auth + Perfil + Historial/Seguimiento) ---- */
+async function loadUserData(){if(!sb||!user){profile=null;orders=[];return}
+ try{const {data:pf}=await sb.from("perfiles").select("*").eq("id",user.id).maybeSingle();profile=pf||null}catch(e){profile=null}
+ await loadOrders()}
+async function loadOrders(){if(!sb||!user){orders=[];return}
+ try{const {data}=await sb.from("pedidos").select("*").eq("user_id",user.id).order("created_at",{ascending:false});orders=data||[]}catch(e){orders=[]}}
+function stInfo(st){const s=(st||"Recibido").toLowerCase();
+ if(s.includes("entreg"))return{cls:"ent",step:4};
+ if(s.includes("camin"))return{cls:"cam",step:3};
+ if(s.includes("prep"))return{cls:"",step:2};
+ if(s.includes("canc"))return{cls:"can",step:0};
+ return{cls:"",step:1}}
+function drawCuenta(){const el=$("#auth-box");if(!el)return;
+ if(!sb){el.innerHTML='<div class="ib">No se pudo conectar con el sistema de cuentas. Recargá la página.</div>';return}
+ if(!user){
+  el.innerHTML=`<div class="ib"><div class="tabs"><button class="${authMode=="login"?"on":""}" onclick="authMode='login';drawCuenta()">Iniciar sesión</button><button class="${authMode=="reg"?"on":""}" onclick="authMode='reg';drawCuenta()">Crear cuenta</button></div>
+  <label>Correo electrónico</label><input id="aem" type="email" placeholder="tu@correo.com" autocomplete="email">
+  <label>Contraseña</label><input id="apw" type="password" placeholder="Mínimo 6 caracteres" autocomplete="${authMode=="login"?"current-password":"new-password"}">
+  <button class="btn" onclick="doAuth()">${authMode=="login"?"Entrar":"Registrarme"}</button>
+  <div id="amsg" class="note"></div></div>`;return}
+ const pf=profile||{};
+ const ordHTML=orders.length?orders.map(o=>{const info=stInfo(o.estado);const d=new Date(o.created_at).toLocaleDateString("es-AR");
+  const its=(o.items||[]).map(i=>`• ${i.cantidad}× ${esc(i.nombre)} (Talle ${esc(i.talle)})`).join("<br>");
+  return `<div class="ord"><div class="ord-h"><b>Pedido #${esc(o.codigo_pedido)}</b><span class="st-pill ${info.cls}">${esc(o.estado)}</span></div>
+  ${info.step>0?`<div class="trk"><i class="${info.step>=1?"on":""}"></i><i class="${info.step>=2?"on":""}"></i><i class="${info.step>=3?"on":""}"></i><i class="${info.step>=4?"on":""}"></i></div><div class="trk-lbl"><span>Recibido</span><span>Preparando</span><span>En camino</span><span>Entregado</span></div>`:""}
+  <div style="font-size:13px;color:var(--mut);margin-bottom:6px">${d} · ${esc(o.metodo_pago||"")}</div>
+  <div style="font-size:14px;margin-bottom:6px">${its}</div>
+  <div style="font-size:14px"><b>Total: ${money(o.total)}</b> <span style="color:var(--mut)">(${esc(o.envio_zona||"")})</span></div></div>`}).join(""):'<div class="ib note" style="text-align:center">Todavía no hiciste pedidos con esta cuenta.</div>';
+ el.innerHTML=`<div class="ib" style="margin-bottom:14px"><div class="row"><div><b>Hola</b><br><span class="note">${esc(user.email)}</span></div><button class="btn ghost s" onclick="doLogout()">Salir</button></div></div>
+ <h2 class="t" style="margin-top:14px">Dirección predeterminada de envío</h2>
+ <div class="ib">
+  <label>Nombre y apellido</label><input id="pfn" value="${esc(pf.nombre||"")}" placeholder="Tu nombre completo">
+  <label>Teléfono</label><input id="pft" type="tel" value="${esc(pf.telefono||"")}" placeholder="Ej. 11 1234-5678">
+  <label>Calle y número</label><input id="pfd" value="${esc(pf.direccion||"")}" placeholder="Ej. Av. Corrientes 1234">
+  <label>Localidad o barrio</label><input id="pfl" value="${esc(pf.localidad||"")}" placeholder="Ej. Almagro">
+  <label>Piso, depto o referencias</label><input id="pfx" value="${esc(pf.referencias||"")}" placeholder="Opcional">
+  <button class="btn" onclick="saveProfile()">Guardar dirección</button>
+  <div id="pmsg" class="note"></div>
+ </div>
+ <h2 class="t">Mis pedidos y seguimiento</h2>${ordHTML}`}
+async function doAuth(){const email=$("#aem").value.trim(),password=$("#apw").value,msg=$("#amsg");
+ if(!email||password.length<6){msg.style.color="var(--coral)";msg.textContent="Ingresá un correo válido y una clave de al menos 6 caracteres.";return}
+ msg.style.color="var(--mut)";msg.textContent="Procesando…";
+ try{
+  const res=authMode=="login"?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});
+  if(res.error){msg.style.color="var(--coral)";msg.textContent=res.error.message;return}
+  user=res.data.user;await loadUserData();drawCuenta();
+ }catch(e){msg.style.color="var(--coral)";msg.textContent="No se pudo conectar. Probá de nuevo."}}
+async function doLogout(){if(sb)await sb.auth.signOut();user=null;profile=null;orders=[];drawCuenta()}
+async function saveProfile(){const msg=$("#pmsg");if(!sb||!user)return;
+ const row={id:user.id,nombre:$("#pfn").value.trim(),telefono:$("#pft").value.trim(),direccion:$("#pfd").value.trim(),localidad:$("#pfl").value.trim(),referencias:$("#pfx").value.trim(),updated_at:new Date().toISOString()};
+ msg.style.color="var(--mut)";msg.textContent="Guardando…";
+ const {error}=await sb.from("perfiles").upsert(row);
+ if(error){msg.style.color="var(--coral)";msg.textContent="Error al guardar: "+error.message;return}
+ profile=row;msg.style.color="#25a24a";msg.textContent="¡Listo! Esta dirección se precargará en tu carrito."}
 
 $("#zmap").innerHTML=mapSVG()+zonasHTML();
 document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target==s)s.classList.remove("on")}));
@@ -368,7 +449,8 @@ async function sendRev(){const nombre=$("#rn").value.trim(),comentario=$("#rc").
   $("#rn").value="";$("#rc").value="";setStars(0);msg.style.color="#25a24a";msg.textContent="¡Gracias por tu reseña! Ya se está guardando y aparecerá en breve."}
  catch(e){msg.style.color="var(--coral)";msg.textContent="No se pudo enviar ahora. Probá de nuevo en unos segundos."}
  btn.disabled=false;btn.textContent="Enviar reseña"}
-async function init(){save();const h=location.hash.slice(1);go(["productos","contacto"].includes(h)?h:"inicio");loadRevs();
+async function init(){save();const h=location.hash.slice(1);go(["productos","contacto","cuenta"].includes(h)?h:"inicio");loadRevs();
+ if(sb){try{const {data}=await sb.auth.getSession();if(data&&data.session&&data.session.user){user=data.session.user;await loadUserData();if($("#v-cuenta").classList.contains("on"))drawCuenta()}}catch(e){}}
  let rows=null;
  if(SHEET_CSV){try{const r=await fetch(SHEET_CSV+(SHEET_CSV.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;rows=parseCSV(await r.text());try{localStorage.setItem("prods",JSON.stringify(rows))}catch(e){}}catch(e){try{rows=JSON.parse(localStorage.getItem("prods")||"null")}catch(e2){}}}
  PRODUCTS=rows?fromRows(rows):(SHEET_CSV?[]:DEMO);
