@@ -25,6 +25,19 @@ header .rl{width:46px;height:46px;border-radius:50%;box-shadow:0 1px 5px rgba(0,
 .promo-track span{padding-right:48px;display:inline-block}
 @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
+/* Carrusel de productos destacados */
+.feat-wrap{margin:4px 0 14px;overflow:hidden;position:relative;border-radius:14px}
+.feat-lbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);font-weight:700;margin:0 0 8px 2px}
+.feat-track{display:flex;gap:10px;width:max-content;animation:featMarquee 24s linear infinite;will-change:transform;padding:2px 0 6px}
+.feat-wrap:hover .feat-track,.feat-wrap:active .feat-track{animation-play-state:paused}
+.feat-item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px;cursor:pointer;box-shadow:0 2px 8px rgba(38,55,73,.07);flex:none;width:230px}
+.feat-item img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.feat-item .fi{min-width:0;flex:1}
+.feat-item b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feat-item small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feat-item .fp{font-weight:700;font-size:13px;color:var(--ac);margin-top:2px}
+@keyframes featMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
 main{max-width:1000px;margin:auto;padding:0 16px}
 .view{display:none}.view.on{display:block}
 h2.t{font-size:15px;letter-spacing:2.5px;text-transform:uppercase;text-align:center;margin:26px 0 14px}
@@ -33,6 +46,7 @@ h2.t{font-size:15px;letter-spacing:2.5px;text-transform:uppercase;text-align:cen
 .hero h1{margin:0 0 6px;font-size:23px}.hero p{margin:0 0 14px;color:var(--mut)}
 .btn{background:var(--ac);color:var(--acx);border:0;border-radius:12px;padding:13px 16px;font-weight:600;width:100%;display:block;text-align:center;text-decoration:none}
 .btn.s{display:inline-block;width:auto;padding:11px 20px}
+.btn.ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);color:#fff}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:700px){.cats{grid-template-columns:repeat(3,1fr)}}
 .cat{border:0;border-radius:16px;padding:20px 10px;color:var(--tx);text-align:center;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--sky)}
 .cat small{display:block;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mut);margin-top:3px}
@@ -115,13 +129,15 @@ label{font-size:14px;color:var(--mut)}
   <div id="rmsg" class="note"></div>
  </div>
 </section>
-<section class="view" id="v-productos"><img class="deco" data-d="gir" alt="" style="right:-56px;top:-6px;height:170px"><img class="deco" data-d="ele" alt="" style="left:-50px;bottom:10px;height:130px"><h2 class="t">Productos</h2><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
+<section class="view" id="v-productos"><img class="deco" data-d="gir" alt="" style="right:-56px;top:-6px;height:170px"><img class="deco" data-d="ele" alt="" style="left:-50px;bottom:10px;height:130px"><h2 class="t">Productos</h2><div id="feat"></div><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
 <section class="view" id="v-contacto"><img class="deco" data-d="ele" alt="" style="right:-48px;bottom:-10px;height:150px"><img class="deco" data-d="gir" alt="" style="left:-58px;top:-6px;height:170px"><h2 class="t">Contacto</h2>
  <div class="info"><div class="ib"><b>Horario de atención</b><br>Lunes a domingo de 8:00 a 20:00 hs</div>
  <div class="ib"><b>WhatsApp</b><br><span id="phone"></span></div>
+ <div class="ib"><b>Instagram</b><br><a id="igT" target="_blank" rel="noopener" style="text-decoration:none;font-weight:600">@mian_baby.kids</a></div>
  <div class="ib"><b>Formas de pago</b><br>Transferencia bancaria y Mercado Pago</div>
  <div class="ib"><b>Envíos</b><br>CABA y GBA (según mapa): entrega al día siguiente comprando antes de las 20 hs. Resto del país: Correo Argentino.</div></div>
  <a class="btn" style="margin-top:12px" id="waC" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+ <a class="btn ig" style="margin-top:10px" id="igC" target="_blank" rel="noopener">Seguinos en Instagram</a>
  <a class="btn" style="margin-top:10px;background:var(--sky);color:var(--tx)" id="mapL" target="_blank" rel="noopener">Ver ubicación en Google Maps</a>
  <h2 class="t">Sobre nosotros</h2>
  <div class="ib"><p style="margin:0 0 8px"><b>MiAn Baby &amp; Kids</b> es una tienda online de ropa para bebés y niños de 0 a 14 años.</p><p style="margin:0 0 8px">Elegimos prendas cómodas, lindas y de buena calidad para acompañar cada etapa. Hacemos envíos a todo el país y te atendemos personalmente por WhatsApp, de lunes a domingo.</p><p style="margin:0">Gracias por confiar en nosotros. 🧸</p></div>
@@ -135,6 +151,7 @@ label{font-size:14px;color:var(--mut)}
 <script>
 /* ====== CONFIGURACIÓN (editar acá) ====== */
 const CFG={nombre:"MiAn Baby & Kids",whatsapp:"5491173620908",telefono:"11 7362-0908",
+ instagram:"https://www.instagram.com/mian_baby.kids",
  mercadopago:"",  // pegar acá el link de pago de Mercado Pago cuando lo tengan
  mapa:"https://maps.app.goo.gl/6KEWn4nLEmVnoAyS7?g_st=ic",
  transferencia:{alias:"anmi.store.ba",titular:"",banco:"",cbu:""}};
@@ -150,7 +167,7 @@ const DEMO_REVIEWS=[
  {nombre:"Tu primera reseña",estrellas:5,comentario:"¡Acá van a aparecer los comentarios y estrellas de tus compradores!"}
 ];
 let PRODUCTS=[];
-const DEMO=[{id:"REM-001",categoria:"Big Boy",producto:"Remera",modelo:"Spiderman",marca:"H&M",genero:"Niño",talles:["8-10"],stock:{"8-10":3},precio:15000,fotos:["fotos/REM-001_frente.jpg","fotos/REM-001_dorso.jpg"]}];
+const DEMO=[{id:"REM-001",categoria:"Big Boy",producto:"Remera",modelo:"Spiderman",marca:"H&M",genero:"Niño",destacado:true,talles:["8-10"],stock:{"8-10":3},precio:15000,fotos:["fotos/REM-001_frente.jpg","fotos/REM-001_dorso.jpg"]}];
 /* ======================================== */
 const DECO={gir:"img/gir.png",ele:"img/ele.png"};document.querySelectorAll("[data-d]").forEach(i=>i.src=DECO[i.dataset.d]);
 const $=s=>document.querySelector(s);
@@ -160,11 +177,15 @@ const stk=(p,t)=>p.stock&&t in p.stock?p.stock[t]:(p.usado?1:99);const out=p=>p.
 let cat="Todos",cart=[],cur=null,selSize=null,selImg=0,revStars=5;
 try{cart=JSON.parse(localStorage.getItem("cart")||"[]")}catch(e){cart=[]}
 const save=()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}$("#cnt").textContent=cart.reduce((a,b)=>a+b.q,0)};
-$("#phone").textContent=CFG.telefono;$("#waC").href=wa("¡Hola! Quisiera hacer una consulta.");$("#waF").href=wa("¡Hola! Quisiera hacer una consulta.");$("#mapL").href=CFG.mapa;
+$("#phone").textContent=CFG.telefono;$("#waC").href=wa("¡Hola! Quisiera hacer una consulta.");$("#waF").href=wa("¡Hola! Quisiera hacer una consulta.");$("#mapL").href=CFG.mapa;$("#igC").href=CFG.instagram;$("#igT").href=CFG.instagram;
 $("#cats").innerHTML=CATS.map((c,i)=>`<button class="cat ${i%2?"":"g"}" onclick="cat='${c[0]}';go('productos')">${c[0]}<small>${c[1]}</small></button>`).join("")+`<button class="cat u" onclick="cat='${USED}';go('productos')">${USED}<small>Ropa usada en excelente estado · Feria americana</small></button>`;
 function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));["inicio","productos","contacto"].forEach(k=>$("#n-"+k).classList.toggle("on",k==v));
- if(v=="productos"){chips();grid()}try{history.replaceState(null,"","#"+v)}catch(e){}scrollTo(0,0)}
+ if(v=="productos"){drawFeat();chips();grid()}try{history.replaceState(null,"","#"+v)}catch(e){}scrollTo(0,0)}
 let gen="Todas";
+function drawFeat(){const el=$("#feat");if(!el)return;const fs=PRODUCTS.filter(p=>p.destacado);if(!fs.length){el.innerHTML="";return}
+ const items=fs.map(p=>`<div class="feat-item" onclick="openP('${p.id}')"><img src="${p.fotos[0]}" alt="${esc(p.producto+" "+p.modelo)}"><div class="fi"><b>${esc(p.producto+" "+p.modelo)}</b><small>${esc(p.marca||p.categoria)}</small><div class="fp">${money(p.precio)}</div></div></div>`).join("");
+ const loop=fs.length<3?items.repeat(4):items.repeat(2);
+ el.innerHTML=`<div class="feat-lbl">⭐ Destacados</div><div class="feat-wrap"><div class="feat-track">${loop}</div></div>`}
 function chips(){const cs=["Todos",...CATS.map(c=>c[0]),USED];$("#chips").innerHTML=cs.map(c=>`<button class="chip ${c==USED?"u ":""}${c==cat?"on":""}" onclick="cat='${c}';gen='Todas';chips();grid()">${c}</button>`).join("")}
 const nk=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"").replace(/bgosh$/,"");
 const badge=m=>m?`<span class="bd2"><img src="marcas/${nk(m)}.png" alt="${m}" onerror="this.replaceWith(document.createTextNode(this.alt))"></span>`:"";
@@ -267,9 +288,10 @@ const hk=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").repl
 const num=s=>{s=String(s||"").replace(/[^\d.,]/g,"");if(!s)return 0;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return parseFloat(s)||0};
 function fromRows(rows){const H=rows[0].map(hk),ix=n=>H.indexOf(n),g=(r,n)=>(ix(n)<0?"":(r[ix(n)]||"")).trim(),map={},out=[];
  rows.slice(1).forEach(r=>{const cod=g(r,"codigo").replace(/[^\w-]/g,"_");if(!cod)return;if(/^(no|n|0|false)$/i.test(g(r,"activo")))return;
-  let p=map[cod];if(!p){const used=/^usad/i.test(g(r,"estado"));p=map[cod]={id:cod,categoria:used?USED:g(r,"categoria"),producto:g(r,"producto"),modelo:g(r,"modelo"),marca:g(r,"marca"),genero:g(r,"genero"),usado:used,talles:[],stock:{},precio:num(g(r,"precio")),fotos:[g(r,"fotofrente"),g(r,"fotodorso")].filter(Boolean).map(f=>/^https?:/.test(f)?f:"fotos/"+f)};out.push(p)}
+  let p=map[cod];if(!p){const used=/^usad/i.test(g(r,"estado"));const dest=/^(si|s|1|true|yes)$/i.test(g(r,"destacado"));p=map[cod]={id:cod,categoria:used?USED:g(r,"categoria"),producto:g(r,"producto"),modelo:g(r,"modelo"),marca:g(r,"marca"),genero:g(r,"genero"),usado:used,destacado:dest,talles:[],stock:{},precio:num(g(r,"precio")),fotos:[g(r,"fotofrente"),g(r,"fotodorso")].filter(Boolean).map(f=>/^https?:/.test(f)?f:"fotos/"+f)};out.push(p)}
   const t=g(r,"talle");if(t&&!(t in p.stock)){p.talles.push(t);p.stock[t]=parseInt(g(r,"stock"))||0}
-  if(!p.precio)p.precio=num(g(r,"precio"))});
+  if(!p.precio)p.precio=num(g(r,"precio"));
+  if(!p.destacado&&/^(si|s|1|true|yes)$/i.test(g(r,"destacado")))p.destacado=true});
  return out.filter(p=>p.talles.length&&p.producto)}
 function drawRevs(list){const el=$("#revs");if(!el)return;const r=list&&list.length?list:DEMO_REVIEWS;
  el.innerHTML=r.map(x=>{const n=Math.max(1,Math.min(5,parseInt(x.estrellas)||5));return `<div class="rev"><div class="st" aria-label="${n} de 5 estrellas">${"★".repeat(n)}${"☆".repeat(5-n)}</div><p>“${esc(x.comentario)}”</p><small>— ${esc(x.nombre)}</small></div>`}).join("")}
@@ -291,7 +313,7 @@ async function init(){save();const h=location.hash.slice(1);go(["productos","con
  if(SHEET_CSV){try{const r=await fetch(SHEET_CSV+(SHEET_CSV.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;rows=parseCSV(await r.text());try{localStorage.setItem("prods",JSON.stringify(rows))}catch(e){}}catch(e){try{rows=JSON.parse(localStorage.getItem("prods")||"null")}catch(e2){}}}
  PRODUCTS=rows?fromRows(rows):(SHEET_CSV?[]:DEMO);
  if(PRODUCTS.length){cart=cart.filter(c=>PRODUCTS.find(p=>p.id==c.id)).map(c=>({...c,q:Math.min(c.q,stk(PRODUCTS.find(p=>p.id==c.id),c.t))})).filter(c=>c.q>0)}
- save();if($("#v-productos").classList.contains("on")){chips();grid()}}
+ save();if($("#v-productos").classList.contains("on")){drawFeat();chips();grid()}}
 init();
 </script>
 </body>
