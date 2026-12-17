@@ -41,10 +41,18 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 td,th{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--sky)}
 .note{font-size:13px;color:var(--mut);margin-top:8px}
 .info{display:grid;gap:10px}.ib{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+
+/* Reseñas */
 .revs{display:grid;gap:10px}@media(min-width:700px){.revs{grid-template-columns:repeat(3,1fr)}}
 .rev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .rev .st{color:var(--earth);font-size:17px;letter-spacing:1px;margin-bottom:4px}
 .rev p{margin:0 0 6px;font-size:14px}.rev small{color:var(--mut);font-weight:600}
+.rev-form{margin-top:12px}
+.stars-pick{display:flex;gap:6px;margin:4px 0 10px}
+.stars-pick button{background:none;border:0;font-size:28px;line-height:1;padding:2px 4px;color:var(--line);transition:color .15s}
+.stars-pick button.on{color:var(--earth)}
+textarea{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);margin:4px 0 10px;min-height:84px;resize:vertical}
+
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
 .chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 14px}
 .chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
@@ -89,7 +97,23 @@ label{font-size:14px;color:var(--mut)}
  <div class="info"><div class="ib">1. Elegí tus prendas y agregalas al carrito.</div><div class="ib">2. Completá tus datos y elegí cómo pagar.</div><div class="ib">3. Enviamos tu pedido por WhatsApp y lo coordinamos con vos.</div></div>
  <h2 class="t">Opiniones de clientes</h2>
  <div class="revs" id="revs"></div>
- <p class="note" style="text-align:center">Después de tu compra te enviamos el link para dejar tu calificación ⭐</p>
+ <div class="ib rev-form">
+  <b style="display:block;margin-bottom:8px">¿Ya compraste? Dejanos tu calificación</b>
+  <label>Tu nombre</label>
+  <input id="rn" placeholder="Ej. María Gómez" maxlength="60">
+  <label>Calificación</label>
+  <div class="stars-pick" id="rs" role="group" aria-label="Elegir estrellas">
+   <button type="button" data-v="1" onclick="setStars(1)" class="on" aria-label="1 estrella">★</button>
+   <button type="button" data-v="2" onclick="setStars(2)" class="on" aria-label="2 estrellas">★</button>
+   <button type="button" data-v="3" onclick="setStars(3)" class="on" aria-label="3 estrellas">★</button>
+   <button type="button" data-v="4" onclick="setStars(4)" class="on" aria-label="4 estrellas">★</button>
+   <button type="button" data-v="5" onclick="setStars(5)" class="on" aria-label="5 estrellas">★</button>
+  </div>
+  <label>Tu comentario</label>
+  <textarea id="rc" placeholder="Contanos qué te pareció tu compra…" maxlength="400"></textarea>
+  <button class="btn" id="rbtn" type="button" onclick="sendRev()">Enviar reseña</button>
+  <div id="rmsg" class="note"></div>
+ </div>
 </section>
 <section class="view" id="v-productos"><img class="deco" data-d="gir" alt="" style="right:-56px;top:-6px;height:170px"><img class="deco" data-d="ele" alt="" style="left:-50px;bottom:10px;height:130px"><h2 class="t">Productos</h2><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
 <section class="view" id="v-contacto"><img class="deco" data-d="ele" alt="" style="right:-48px;bottom:-10px;height:150px"><img class="deco" data-d="gir" alt="" style="left:-58px;top:-6px;height:170px"><h2 class="t">Contacto</h2>
@@ -116,10 +140,12 @@ const CFG={nombre:"MiAn Baby & Kids",whatsapp:"5491173620908",telefono:"11 7362-
  transferencia:{alias:"anmi.store.ba",titular:"",banco:"",cbu:""}};
 const CATS=[["Baby Girl","0 a 24 meses"],["Baby Boy","0 a 24 meses"],["Little Girl","2 a 5 años"],["Little Boy","2 a 5 años"],["Big Girl","6 a 14 años"],["Big Boy","6 a 14 años"]];
 const USED="Used Clothing";
-/* Link CSV de tu planilla de Google Sheets (Archivo > Compartir > Publicar en la Web > CSV). Si queda vacío, se muestra un producto de ejemplo. */
-const SHEET_CSV="";
-/* Opcional: Link CSV de la hoja de reseñas en Google Sheets (columnas: Nombre, Estrellas, Comentario, Aprobado). */
-const REVIEWS_CSV="";
+/* Link CSV de tu hoja Catalogo */
+const SHEET_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vTzRhrPa3ho0xP1ethSQvSzH1SpK6NKyiFveXFlMbvjykNlwiBAxjuwV5FBqQMn4L_P47qpLyVKKo4i/pub?gid=389897643&single=true&output=csv";
+/* Link CSV de tu hoja Resenas (columnas: Fecha, Nombre, Estrellas, Comentario, Aprobado) */
+const REVIEWS_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vTzRhrPa3ho0xP1ethSQvSzH1SpK6NKyiFveXFlMbvjykNlwiBAxjuwV5FBqQMn4L_P47qpLyVKKo4i/pub?gid=2130868961&single=true&output=csv";
+/* URL de tu Google Apps Script para guardar nuevas reseñas */
+const REVIEWS_API="https://script.google.com/macros/s/AKfycbx0umchGrxGmpBxJ06vorqn7q1agRVEbzbSaq73UUDHCImLQHeSQFK9BApEYssextQ-qQ/exec";
 const DEMO_REVIEWS=[
  {nombre:"Tu primera reseña",estrellas:5,comentario:"¡Acá van a aparecer los comentarios y estrellas de tus compradores!"}
 ];
@@ -131,11 +157,11 @@ const $=s=>document.querySelector(s);
 const money=n=>"$"+n.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const wa=(t)=>"https://wa.me/"+CFG.whatsapp+(t?"?text="+encodeURIComponent(t):"");
 const stk=(p,t)=>p.stock&&t in p.stock?p.stock[t]:(p.usado?1:99);const out=p=>p.talles.every(t=>stk(p,t)<1);
-let cat="Todos",cart=[],cur=null,selSize=null,selImg=0;
+let cat="Todos",cart=[],cur=null,selSize=null,selImg=0,revStars=5;
 try{cart=JSON.parse(localStorage.getItem("cart")||"[]")}catch(e){cart=[]}
 const save=()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}$("#cnt").textContent=cart.reduce((a,b)=>a+b.q,0)};
 $("#phone").textContent=CFG.telefono;$("#waC").href=wa("¡Hola! Quisiera hacer una consulta.");$("#waF").href=wa("¡Hola! Quisiera hacer una consulta.");$("#mapL").href=CFG.mapa;
-$("#cats").innerHTML=CATS.map((c,i)=>`<button class="cat ${i%2?"":"g"}" onclick="cat='${c[0]}';go('productos')">${c[0]}<small>${c[1]}</small></button>`).join("")+`<button class="cat u" onclick="cat='${USED}';go('productos')">${USED}<small>Ropa usada en excelente estado · Feria americana</small></button>`;
+$("#cats").innerHTML=CATS.map((c,i)=>`<button class="cat ${i\%2?"":"g"}" onclick="cat='${c[0]}';go('productos')">${c[0]}<small>${c[1]}</small></button>`).join("")+`<button class="cat u" onclick="cat='${USED}';go('productos')">${USED}<small>Ropa usada en excelente estado · Feria americana</small></button>`;
 function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));["inicio","productos","contacto"].forEach(k=>$("#n-"+k).classList.toggle("on",k==v));
  if(v=="productos"){chips();grid()}try{history.replaceState(null,"","#"+v)}catch(e){}scrollTo(0,0)}
 let gen="Todas";
@@ -148,10 +174,10 @@ function grid(){const u=cat==USED;let l=PRODUCTS.filter(p=>u?p.usado:(!p.usado&&
  let h=u?`<div class="ub" style="grid-column:1/-1"><b>Usadas en excelente estado.</b> Cada prenda es única: hay una sola unidad.${gs.length>2?`<div class="chips" style="padding:8px 0 0">${gs.map(g=>`<button class="chip ${g==gen?"on":""}" onclick="gen='${g}';grid()">${g}</button>`).join("")}</div>`:""}</div>`:"";
  h+=l.map(card).join("");if(!l.length)h+='<div class="empty" style="grid-column:1/-1">Pronto vamos a sumar prendas en esta categoría.</div>';$("#grid").innerHTML=h}
 function openP(id){cur=PRODUCTS.find(p=>p.id==id);selSize=cur.talles.length==1?cur.talles[0]:null;selImg=0;drawP();$("#sP").classList.add("on")}
-function drawP(){const p=cur;$("#pP").innerHTML=`<div class="row"><b>${p.categoria} · ${p.producto}</b><button class="x" onclick="closeS('sP')">×</button></div>
+function drawP(){const p=cur;$("#pP").innerHTML=`<div class="row"><b>${p.categoria} ·${p.producto}</b><button class="x" onclick="closeS('sP')">×</button></div>
 <div class="gal ph"><img src="${p.fotos[selImg]}" alt="">${badge(p.marca)}</div>
 <div class="thumbs">${p.fotos.map((f,i)=>`<img class="${i==selImg?"on":""}" src="${f}" onclick="selImg=${i};drawP()" alt="${i?"Dorso":"Frente"}">`).join("")}</div>
-<h2 style="margin:6px 0 0">${p.producto} ${p.modelo}</h2><div style="color:var(--mut)">Marca ${p.marca}${p.genero?" · "+p.genero:""}</div>${p.usado?'<div class="tag" style="margin-top:6px">Usada · Excelente estado · Prenda única</div>':""}<div class="price" style="font-size:22px;margin:6px 0">${money(p.precio)}</div>
+<h2 style="margin:6px 0 0">${p.producto}${p.modelo}</h2><div style="color:var(--mut)">Marca ${p.marca}${p.genero?" · "+p.genero:""}</div>${p.usado?'<div class="tag" style="margin-top:6px">Usada · Excelente estado · Prenda única</div>':""}<div class="price" style="font-size:22px;margin:6px 0">${money(p.precio)}</div>
 <label>Talle</label><div class="sizes" id="sz">${p.talles.map(t=>`<button class="chip ${t==selSize?"on":""}" ${stk(p,t)<1?'disabled style="opacity:.4;text-decoration:line-through"':`onclick="selSize='${t}';drawP()"`}>${t}</button>`).join("")}</div>
 ${selSize&&stk(p,selSize)>=1?`<div class="note" style="margin:-6px 0 10px">${stk(p,selSize)<=5?"Quedan "+stk(p,selSize)+(stk(p,selSize)==1?" unidad":" unidades"):"Disponible"}</div>`:""}${out(p)?'<button class="btn" disabled style="opacity:.5">Agotado</button>':'<button class="btn" onclick="add()">Agregar al carrito</button>'}`}
 function add(){if(!selSize){$("#sz").style.outline="2px solid var(--earth)";return}
@@ -185,80 +211,5 @@ function mapSVG(pt){const big=ZONAS[ZONAS.length-1].rings[0];const xs=big.map(p=
  const X=x=>((x-x0)*k/w*W).toFixed(1),Y=y=>((y1-y)/h*H).toFixed(1);
  const paths=[...ZONAS].reverse().map(z=>`<path d="${z.rings.map(r=>"M"+r.map(p=>X(p[0])+" "+Y(p[1])).join("L")+"Z").join("")}" fill="${z.color}" fill-opacity=".45" stroke="${z.color}" stroke-width="1.5" fill-rule="evenodd"/>`).join("");
  const pin=pt?`<circle cx="${X(pt[0])}" cy="${Y(pt[1])}" r="9" fill="#263749" fill-opacity=".25"/><circle cx="${X(pt[0])}" cy="${Y(pt[1])}" r="4.5" fill="#263749" stroke="#fff" stroke-width="2"/>`:"";
- return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de zonas de entrega" style="width:100%;max-width:420px;display:block;margin:8px auto;border-radius:12px;background:#e8eef1">${paths}${pin}</svg>`}
-function zonasHTML(){return ZONAS.map(z=>`<div class="zl"><i style="background:${z.color}"></i><span>${esc(z.nombre)}: <b>${money(z.costo)}</b></span></div>`).join("")+`<div class="zl"><i style="background:#cfd6da"></i><span>Resto del país: Correo Argentino</span></div>`}
-let ship=null,cands=null;
-function resetShip(){ship=null;cands=null;showShip()}
-async function calc(){const d=$("#fd").value.trim(),l=$("#fl").value.trim();
- if(!d){$("#ship").innerHTML='<div class="box">Escribí tu calle y número para calcular el envío.</div>';return}
- $("#ship").innerHTML='<div class="box">Buscando tu dirección…</div>';ship=null;cands=null;
- const m=d.match(COORD);let c=[];
- if(m)c=[{lat:+m[1],lng:+m[2],txt:"Ubicación "+m[1]+", "+m[2]}];else c=await geocode(d,l);
- if(!c.length){ship={tipo:"pend",dir:d+(l?", "+l:""),err:c.err};showShip();return}
- cands=c;if(c.length==1)choose(0);else showShip()}
-function choose(i){const c=cands[i],z=zoneOf(c.lat,c.lng);ship=z?{tipo:"zona",z,costo:z.costo,dir:c.txt,lat:c.lat,lng:c.lng}:{tipo:"correo",dir:c.txt,lat:c.lat,lng:c.lng};showShip()}
-function showShip(){const el=$("#ship");if(!el)return;let h="";
- if(ship){h=ship.tipo=="zona"?`<div class="box"><b>${esc(ship.z.nombre)}</b> · Envío ${money(ship.costo)}<br>Dirección: ${esc(ship.dir)}<br>Entrega estimada: <b>${entrega()}</b><br><small>Comprando antes de las ${ENVIO.horaCorte} hs se entrega al día siguiente; después de esa hora, al siguiente.</small></div>${mapSVG([ship.lng,ship.lat])}<div class="note">Si la dirección no es correcta, corregila y tocá “Calcular envío” de nuevo.</div>`
- :ship.tipo=="correo"?`<div class="box">Tu dirección (${esc(ship.dir)}) está fuera de nuestra zona de entrega rápida. <b>Se envía por Correo Argentino</b>: el costo depende del destino y te lo confirmamos por WhatsApp.</div>`
- :`<div class="box">No pudimos ubicar tu dirección automáticamente. Podés enviar igual el pedido y te confirmamos el envío por WhatsApp.${ship.err?"<br><small>(No hay conexión con el buscador de direcciones.)</small>":""}</div>`}
- else if(cands&&cands.length>1)h=`<div class="box"><b>Elegí tu dirección:</b></div>`+cands.map((c,i)=>`<label class="opt"><input type="radio" name="dc" onchange="choose(${i})"> ${esc(c.txt)}</label>`).join("");
- el.innerHTML=h;res()}
-function res(){const el=$("#res");if(!el)return;const s=tot(),e=ship&&ship.tipo=="zona"?ship.costo:null;
- el.innerHTML=`<div class="sum"><div><span>Subtotal</span><span>${money(s)}</span></div><div><span>Envío</span><span>${e!=null?money(e):(ship?"a confirmar":"se calcula con tu dirección")}</span></div><div class="tt"><span>Total</span><span>${money(s+(e||0))}</span></div></div>`}
-function drawC(){const el=$("#pC");
- const sv={};["fn","ft","fd","fl","fx"].forEach(i=>{const e=$("#"+i);if(e)sv[i]=e.value});const pm=document.querySelector('input[name=pg]:checked');
- if(!cart.length){el.innerHTML=`<div class="row"><b>Tu carrito</b><button class="x" onclick="closeS('sC')">×</button></div><div class="empty">Todavía no agregaste nada.</div>`;return}
- el.innerHTML=`<div class="row"><b>Tu carrito</b><button class="x" onclick="closeS('sC')">×</button></div>`+
- cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `<div class="line"><img src="${p.fotos[0]}" alt=""><div class="g"><b>${p.producto} ${p.modelo}</b><br><small>${p.marca} · Talle ${c.t}</small><br>${money(p.precio)}</div><div class="q"><button onclick="qty('${c.k}',-1)">−</button> ${c.q} <button onclick="qty('${c.k}',1)">+</button></div></div>`}).join("")+
- `<label style="display:block;margin-top:14px">Nombre y apellido</label><input id="fn" autocomplete="name">
- <label>Teléfono</label><input id="ft" type="tel" autocomplete="tel">
- <label>Dirección de entrega</label>
- <input id="fd" placeholder="Calle y número (ej. Av. Corrientes 1234)" autocomplete="address-line1" oninput="resetShip()">
- <input id="fl" placeholder="Localidad o barrio (ej. Lanús)" autocomplete="address-level2" oninput="resetShip()">
- <input id="fx" placeholder="Piso, depto, referencias (opcional)">
- <button class="btn ghost" style="margin-bottom:8px" onclick="calc()">Calcular envío</button>
- <div id="ship"></div>
- <label>Forma de pago</label>
- <label class="opt"><input type="radio" name="pg" value="t" checked onchange="pay()"> Transferencia bancaria</label>
- <label class="opt"><input type="radio" name="pg" value="m" onchange="pay()"> Mercado Pago (tarjeta, débito o dinero en cuenta)</label>
- <div id="pi"></div><div id="res"></div><button class="btn" onclick="send()">Enviar pedido por WhatsApp</button>`;
- Object.keys(sv).forEach(i=>$("#"+i).value=sv[i]);if(pm&&pm.value=="m")document.querySelector('input[name=pg][value=m]').checked=true;
- pay();showShip()}
-function send(){const n=$("#fn").value.trim(),te=$("#ft").value.trim(),d=$("#fd").value.trim(),l=$("#fl").value.trim(),x=$("#fx").value.trim();
- const bad=[["fn",n],["ft",te],["fd",d]].filter(a=>!a[1]);bad.forEach(a=>$("#"+a[0]).style.borderColor="var(--earth)");if(bad.length)return;
- if(!ship){$("#ship").innerHTML='<div class="box">Tocá “Calcular envío” para saber el costo y la fecha de entrega.</div>';return}
- const m=document.querySelector('input[name=pg]:checked').value=="m",sub=tot(),env=ship.tipo=="zona"?ship.costo:0;
- let t="¡Hola! Quiero hacer este pedido en "+CFG.nombre+":\n\n"+cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `• ${c.q} x ${p.categoria} – ${p.producto} ${p.modelo} (${p.marca}), ${p.usado?"USADA, ":""}talle ${c.t}: ${money(p.precio*c.q)}`}).join("\n")+`\n\nSubtotal: ${money(sub)}`;
- if(ship.tipo=="zona")t+=`\nEnvío (${ship.z.nombre}): ${money(env)}\nEntrega estimada: ${entrega()}`;else if(ship.tipo=="correo")t+=`\nEnvío por Correo Argentino: costo a confirmar`;else t+=`\nEnvío: a confirmar (no se pudo ubicar la dirección)`;
- t+=`\nTotal${ship.tipo=="zona"?"":" (sin envío)"}: ${money(sub+env)}\nForma de pago: ${m?"Mercado Pago":"Transferencia bancaria"}\n\nNombre: ${n}\nTeléfono: ${te}\nDirección: ${ship.tipo=="pend"?ship.dir:ship.dir+" (escribió: "+d+(l?", "+l:"")+")"}${x?"\nReferencias: "+x:""}`;
- window.open(wa(t),"_blank")}
-
-$("#zmap").innerHTML=mapSVG()+zonasHTML();
-document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target==s)s.classList.remove("on")}));
-/* ---- Catálogo y reseñas desde Google Sheets ---- */
-function parseCSV(s){const rows=[];let r=[],f="",q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&s[i+1]=="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
-const hk=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
-const num=s=>{s=String(s||"").replace(/[^\d.,]/g,"");if(!s)return 0;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return parseFloat(s)||0};
-function fromRows(rows){const H=rows[0].map(hk),ix=n=>H.indexOf(n),g=(r,n)=>(ix(n)<0?"":(r[ix(n)]||"")).trim(),map={},out=[];
- rows.slice(1).forEach(r=>{const cod=g(r,"codigo").replace(/[^\w-]/g,"_");if(!cod)return;if(/^(no|n|0|false)$/i.test(g(r,"activo")))return;
-  let p=map[cod];if(!p){const used=/^usad/i.test(g(r,"estado"));p=map[cod]={id:cod,categoria:used?USED:g(r,"categoria"),producto:g(r,"producto"),modelo:g(r,"modelo"),marca:g(r,"marca"),genero:g(r,"genero"),usado:used,talles:[],stock:{},precio:num(g(r,"precio")),fotos:[g(r,"fotofrente"),g(r,"fotodorso")].filter(Boolean).map(f=>/^https?:/.test(f)?f:"fotos/"+f)};out.push(p)}
-  const t=g(r,"talle");if(t&&!(t in p.stock)){p.talles.push(t);p.stock[t]=parseInt(g(r,"stock"))||0}
-  if(!p.precio)p.precio=num(g(r,"precio"))});
- return out.filter(p=>p.talles.length&&p.producto)}
-function drawRevs(list){const el=$("#revs");if(!el)return;const r=list&&list.length?list:DEMO_REVIEWS;
- el.innerHTML=r.map(x=>{const n=Math.max(1,Math.min(5,parseInt(x.estrellas)||5));return `<div class="rev"><div class="st" aria-label="${n} de 5 estrellas">${"★".repeat(n)}${"☆".repeat(5-n)}</div><p>“${esc(x.comentario)}”</p><small>— ${esc(x.nombre)}</small></div>`}).join("")}
-async function loadRevs(){if(!REVIEWS_CSV){drawRevs(DEMO_REVIEWS);return}
- try{const r=await fetch(REVIEWS_CSV+(REVIEWS_CSV.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;
-  const rows=parseCSV(await r.text());const H=rows[0].map(hk),ix=n=>H.indexOf(n),g=(row,n)=>(ix(n)<0?"":(row[ix(n)]||"")).trim();
-  const list=rows.slice(1).filter(row=>/^(si|s|1|true|yes)$/i.test(g(row,"aprobado"))&&g(row,"nombre")&&g(row,"comentario")).map(row=>({nombre:g(row,"nombre"),estrellas:g(row,"estrellas"),comentario:g(row,"comentario")}));
-  drawRevs(list)}catch(e){drawRevs(DEMO_REVIEWS)}}
-async function init(){save();const h=location.hash.slice(1);go(["productos","contacto"].includes(h)?h:"inicio");loadRevs();
- let rows=null;
- if(SHEET_CSV){try{const r=await fetch(SHEET_CSV+(SHEET_CSV.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;rows=parseCSV(await r.text());try{localStorage.setItem("prods",JSON.stringify(rows))}catch(e){}}catch(e){try{rows=JSON.parse(localStorage.getItem("prods")||"null")}catch(e2){}}}
- PRODUCTS=rows?fromRows(rows):(SHEET_CSV?[]:DEMO);
- if(PRODUCTS.length){cart=cart.filter(c=>PRODUCTS.find(p=>p.id==c.id)).map(c=>({...c,q:Math.min(c.q,stk(PRODUCTS.find(p=>p.id==c.id),c.t))})).filter(c=>c.q>0)}
- save();if($("#v-productos").classList.contains("on")){chips();grid()}}
-init();
-</script>
-</body>
-</html>
+ return `<svg viewBox="0 0 ${W}${H}" role="img" aria-label="Mapa de zonas de entrega" style="width:100%;max-width:420px;display:block;margin:8px auto;border-radius:12px;background:#e8eef1">${paths}${pin}</svg>`}
+function zonasHTML(){return ZONAS.map(z=>`<div class="zl"><i style="background:${z.color}"></i><span>${esc(z.nombre)}: <b>${money(z.costo)}</b></span></div>`).join("")+`<div class="zl"><i style="background:#cfd6da"></i><span>Resto del país: Correo Argentino
