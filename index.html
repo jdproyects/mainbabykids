@@ -493,8 +493,19 @@ function drawC(){const el=$("#pC");if(!el)return;
 async function send(){
  if(!user){go("cuenta");return}
  const n=$("#fn").value.trim(),te=$("#ft").value.trim(),d=$("#fd").value.trim(),l=$("#fl").value.trim(),x=$("#fx").value.trim();
- const bad=[["fn",n],["ft",te],["fd",d]].filter(a=>!a[1]);bad.forEach(a=>$("#"+a[0]).style.borderColor="var(--earth)");if(bad.length)return;
- if(!ship){$("#ship").innerHTML='<div class="box">Tocá “Calcular envío” para saber el costo y la fecha de entrega.</div>';return}
+ ["fn","ft","fd"].forEach(i=>$("#"+i).style.borderColor="var(--line)");
+ const bad=[["fn",n],["ft",te],["fd",d]].filter(a=>!a[1]);
+ if(bad.length){
+  bad.forEach(a=>$("#"+a[0]).style.borderColor="var(--coral)");
+  $("#"+bad[0][0]).scrollIntoView({behavior:"smooth",block:"center"});
+  $("#"+bad[0][0]).focus();
+  return;
+ }
+ if(!ship){
+  $("#ship").innerHTML='<div class="box" style="border-color:var(--coral);color:var(--coral)"><b>Falta este paso:</b> tocá “Calcular envío” para saber el costo y la fecha de entrega antes de enviar.</div>';
+  $("#ship").scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
  const m=document.querySelector('input[name=pg]:checked').value=="m",sub=tot(),rawEnv=ship.tipo=="zona"?ship.costo:0;
  const first=isFirstPurchase();
  const disc=(first&&promoChoice==="5off")?Math.round(sub*0.05):0;
@@ -502,16 +513,30 @@ async function send(){
  const env=freeShip?0:rawEnv;
  const totalFinal=sub-disc+env;
  const cod="M"+Math.floor(1000+Math.random()*9000);
+
+ // 1) Armamos el mensaje y la URL de WhatsApp ANTES de cualquier await
+ let t="¡Hola! Quiero hacer este pedido en "+CFG.nombre+" (#"+cod+"):\n\n"+cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `• ${c.q} x ${p.categoria} – ${p.producto} ${p.modelo} (${p.marca}), ${p.usado?"USADA, ":""}talle ${c.t}: ${money(p.precio*c.q)}`}).join("\n")+`\n\nSubtotal: ${money(sub)}`;
+ if(disc>0)t+=`\nDescuento 1.ª compra (5%): -${money(disc)}`;
+ if(ship.tipo=="zona")t+=`\nEnvío (${ship.z.nombre}): ${freeShip?"GRATIS (1.ª compra)":money(env)}\nEntrega estimada: ${entrega()}`;else if(ship.tipo=="correo")t+=`\nEnvío por Correo Argentino: costo a confirmar`;else t+=`\nEnvío: a confirmar (no se pudo ubicar la dirección)`;
+ t+=`\nTotal${ship.tipo=="zona"?"":" (sin envío)"}: ${money(totalFinal)}\nForma de pago: ${m?"Mercado Pago":"Transferencia bancaria"}\n\nNombre: ${n}\nTeléfono: ${te}\nDirección: ${ship.tipo=="pend"?ship.dir:ship.dir+" (escribió: "+d+(l?", "+l:"")+")"}${x?"\nReferencias: "+x:""}`;
+ const waUrl=wa(t);
+
+ // 2) Abrimos WhatsApp en el acto (evita bloqueo de pop-up en celulares)
+ const win=window.open(waUrl,"_blank");
+
+ // 3) Respaldo directo por si el celular igual bloqueó la pestaña
+ const pi=$("#pi");
+ if(!win&&pi){
+  pi.insertAdjacentHTML("afterend",`<div class="box" style="border-color:#25a24a;text-align:center"><b>¡Pedido #${cod} listo!</b><br>Si no se abrió WhatsApp automáticamente, tocá este botón:<br><br><a class="btn" style="background:#25a24a;color:#fff" href="${waUrl}" target="_blank" rel="noopener">Abrir WhatsApp ahora</a></div>`);
+ }
+
+ // 4) Guardamos en Supabase en segundo plano
  if(sb&&user){try{
   const itemsData=cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return{id:p.id,nombre:p.producto+" "+p.modelo,marca:p.marca,talle:c.t,cantidad:c.q,precio:p.precio}});
   await sb.from("pedidos").insert({user_id:user.id,codigo_pedido:cod,items:itemsData,subtotal:sub,envio_costo:env,envio_zona:freeShip?ship.z.nombre+" (Envío gratis 1.ª compra)":(ship.tipo=="zona"?ship.z.nombre:(ship.tipo=="correo"?"Correo Argentino":"A confirmar")),total:totalFinal,estado:"Recibido",nombre:n,telefono:te,direccion:d,localidad:l,referencias:x,metodo_pago:m?"Mercado Pago":"Transferencia bancaria"});
   await loadOrders();
  }catch(e){}}
- let t="¡Hola! Quiero hacer este pedido en "+CFG.nombre+" (#"+cod+"):\n\n"+cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `• ${c.q} x ${p.categoria} – ${p.producto} ${p.modelo} (${p.marca}), ${p.usado?"USADA, ":""}talle ${c.t}: ${money(p.precio*c.q)}`}).join("\n")+`\n\nSubtotal: ${money(sub)}`;
- if(disc>0)t+=`\nDescuento 1.ª compra (5%): -${money(disc)}`;
- if(ship.tipo=="zona")t+=`\nEnvío (${ship.z.nombre}): ${freeShip?"GRATIS (1.ª compra)":money(env)}\nEntrega estimada: ${entrega()}`;else if(ship.tipo=="correo")t+=`\nEnvío por Correo Argentino: costo a confirmar`;else t+=`\nEnvío: a confirmar (no se pudo ubicar la dirección)`;
- t+=`\nTotal${ship.tipo=="zona"?"":" (sin envío)"}: ${money(totalFinal)}\nForma de pago: ${m?"Mercado Pago":"Transferencia bancaria"}\n\nNombre: ${n}\nTeléfono: ${te}\nDirección: ${ship.tipo=="pend"?ship.dir:ship.dir+" (escribió: "+d+(l?", "+l:"")+")"}${x?"\nReferencias: "+x:""}`;
- window.open(wa(t),"_blank")}
+}
 
 /* ---- Botón de Arrepentimiento y Legales (sin exigir login) ---- */
 function openArrep(){
