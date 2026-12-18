@@ -14,8 +14,12 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-app
 button{font:inherit;cursor:pointer}a{color:inherit}
 .top{background:var(--ac);color:var(--acx);text-align:center;font-size:13px;padding:7px 12px;letter-spacing:.2px}
 body{overflow-x:hidden}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.hd-l{display:flex;align-items:center;gap:10px;cursor:pointer}
 header .rl{width:46px;height:46px;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.18)}header b{font-size:20px;display:block;line-height:1.1}header span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mut)}
+.acc-btn{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:24px;padding:6px 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.acc-btn.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.acc-btn svg{width:18px;height:18px;display:block}
 .deco{position:absolute;pointer-events:none;opacity:.2;z-index:0}.view{position:relative}.view>*:not(.deco){position:relative;z-index:1}
 .wm{display:block;width:100%;max-width:230px;margin:0 auto 12px;border-radius:14px;background:#f9f6ef}
 
@@ -158,7 +162,13 @@ label{font-size:14px;color:var(--mut)}
 </head>
 <body>
 <div class="top">Envíos a todo el país · Pagá por transferencia o Mercado Pago</div>
-<header><img class="rl" src="img/round.png" alt="Logo MiAn"><div><b>MiAn</b><span>Baby &amp; Kids</span></div></header>
+<header>
+ <div class="hd-l" onclick="go('inicio')"><img class="rl" src="img/round.png" alt="Logo MiAn"><div><b>MiAn</b><span>Baby &amp; Kids</span></div></div>
+ <button id="n-cuenta" class="acc-btn" type="button" onclick="go('cuenta')" aria-label="Mi cuenta">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+  <span>Cuenta</span>
+ </button>
+</header>
 <main>
 <section class="view on" id="v-inicio"><img class="deco" data-d="gir" alt="" style="right:-62px;top:460px;height:210px"><img class="deco" data-d="ele" alt="" style="left:-58px;top:900px;height:150px">
  <div class="promo-bar" aria-label="Promoción primera compra"><div class="promo-track"><span>✨ Recibe el 5% de Descuento en tu primera Compra o Cambialo por Envio Gratis dentro de las zonas en el Mapa ✨</span><span>✨ Recibe el 5% de Descuento en tu primera Compra o Cambialo por Envio Gratis dentro de las zonas en el Mapa ✨</span></div></div>
@@ -195,7 +205,7 @@ label{font-size:14px;color:var(--mut)}
 <section class="view" id="v-productos"><img class="deco" data-d="gir" alt="" style="right:-56px;top:-6px;height:170px"><img class="deco" data-d="ele" alt="" style="left:-50px;bottom:10px;height:130px"><h2 class="t">Productos</h2><div id="feat"></div><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
 
 <section class="view" id="v-producto">
- <div class="back-bar"><button class="back-btn" type="button" onclick="go('productos')">← Volver a productos</button></div>
+ <div class="back-bar"><button class="back-btn" type="button" onclick="history.length>1?history.back():go('productos')">← Volver a productos</button></div>
  <div class="page-box" id="pP"></div>
 </section>
 
@@ -269,7 +279,7 @@ label{font-size:14px;color:var(--mut)}
  </div>
 </footer>
 <a class="wa" id="waF" target="_blank" rel="noopener" aria-label="WhatsApp">✆</a>
-<nav><button id="n-inicio" onclick="go('inicio')"><i>⌂</i>Inicio</button><button id="n-productos" onclick="go('productos')"><i>▦</i>Productos</button><button id="n-carrito" onclick="openCart()"><i class="bd">🛒<span id="cnt">0</span></i>Carrito</button><button id="n-cuenta" onclick="go('cuenta')"><i>👤</i>Cuenta</button><button id="n-contacto" onclick="go('contacto')"><i>✉</i>Contacto</button></nav>
+<nav><button id="n-inicio" onclick="go('inicio')"><i>⌂</i>Inicio</button><button id="n-productos" onclick="go('productos')"><i>▦</i>Productos</button><button id="n-carrito" onclick="openCart()"><i class="bd">🛒<span id="cnt">0</span></i>Carrito</button><button id="n-contacto" onclick="go('contacto')"><i>✉</i>Contacto</button></nav>
 <div class="sheet" id="sL"><div class="panel" id="pL"></div></div>
 <script>
 /* ====== CONFIGURACIÓN (editar acá) ====== */
@@ -280,7 +290,7 @@ const CFG={nombre:"MiAn Baby & Kids",whatsapp:"5491178288968",telefono:"+54 9 11
  instagram:"https://www.instagram.com/mian_baby.kids",
  mercadopago:"",
  mapa:"https://maps.app.goo.gl/6KEWn4nLEmVnoAyS7?g_st=ic",
- transferencia:{alias:"anmi.store.ba",titular:"",banco:"",cbu:""}};
+ transferencia:{alias:"006.clip.josue.mp",titular:"MiAn Baby & Kids",banco:"Mercado Pago",cbu:"0000003100025785507852"}};
 /* ====== SUPABASE (solo clave pública) ====== */
 const SB_URL="https://zznykvwaczvajhdmkhsg.supabase.co";
 const SB_KEY="sb_publishable_uAeZGzoqlJ0ESD8XiZPB4A_0HhMCT-2";
@@ -312,12 +322,25 @@ $("#mailFt").textContent=CFG.email;$("#mailFt").href="mailto:"+CFG.email;
 function subNews(e){e.preventDefault();const em=$("#nemail").value.trim(),m=$("#nmsg");if(!em)return;
  m.style.color="#25a24a";m.textContent="¡Gracias por suscribirte! Te avisaremos de novedades y promos.";$("#nemail").value=""}
 $("#cats").innerHTML=CATS.map((c,i)=>`<button class="cat ${i%2?"":"g"}" onclick="cat='${c[0]}';go('productos')">${c[0]}<small>${c[1]}</small></button>`).join("")+`<button class="cat u" onclick="cat='${USED}';go('productos')">${USED}<small>Ropa usada en excelente estado · Feria americana</small></button>`;
-function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));
+
+function go(v,fromPop){
+ document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));
  ["inicio","productos","carrito","cuenta","contacto"].forEach(k=>{const el=$("#n-"+k);if(el)el.classList.toggle("on",k==v||(v=="producto"&&k=="productos"))});
  if(v=="productos"){drawFeat();chips();grid()}
  if(v=="carrito"){drawC()}
  if(v=="cuenta"){drawCuenta()}
- try{history.replaceState(null,"","#"+v)}catch(e){}scrollTo(0,0)}
+ if(!fromPop){
+  const curHash=location.hash.slice(1)||"inicio";
+  if(curHash!==v){try{history.pushState({view:v},"","#"+v)}catch(e){}}
+ }
+ scrollTo(0,0);
+}
+window.addEventListener("popstate",()=>{
+ const h=location.hash.slice(1);
+ const v=["inicio","productos","producto","carrito","contacto","cuenta"].includes(h)?h:"inicio";
+ go(v,true);
+});
+
 let gen="Todas";
 function drawFeat(){const el=$("#feat");if(!el)return;const fs=PRODUCTS.filter(p=>p.destacado);if(!fs.length){el.innerHTML="";return}
  const items=fs.map(p=>`<div class="feat-item" onclick="openP('${p.id}')"><img src="${p.fotos[0]}" alt="${esc(p.producto+" "+p.modelo)}"><div class="fi"><b>${esc(p.producto+" "+p.modelo)}</b><small>${esc(p.marca||p.categoria)}</small><div class="fp">${money(p.precio)}</div></div></div>`).join("");
@@ -404,8 +427,8 @@ function setPromo(ch){promoChoice=ch;drawC()}
 function qty(k,d){const c=cart.find(x=>x.k==k);c.q=Math.min(c.q+d,stk(PRODUCTS.find(p=>p.id==c.id),c.t));if(c.q<=0)cart=cart.filter(x=>x.k!=k);save();drawC()}
 function openCart(){go("carrito")}
 function pay(){const el=document.querySelector('input[name=pg]:checked');if(!el)return;const m=el.value=="m",t=CFG.transferencia;
- $("#pi").innerHTML=m?`<div class="box">Te enviamos el link de pago de Mercado Pago por WhatsApp.${CFG.mercadopago?`<br><a href="${CFG.mercadopago}" target="_blank" rel="noopener">Pagar ahora con Mercado Pago</a>`:""}</div>`
- :`<div class="box"><b>Datos para transferir</b><br>Alias: ${t.alias}${t.titular?"<br>Titular: "+t.titular:""}${t.banco?"<br>Banco: "+t.banco:""}${t.cbu?"<br>CBU: "+t.cbu:""}<br><small>Después enviá el comprobante por WhatsApp.</small></div>`}
+ $("#pi").innerHTML=m?`<div class="box">Te enviamos el link de pago de Mercado Pago por WhatsApp (podés pagar con dinero en cuenta, débito o crédito en cuotas).${CFG.mercadopago?`<br><a href="${CFG.mercadopago}" target="_blank" rel="noopener">Pagar ahora con Mercado Pago</a>`:""}</div>`
+ :`<div class="box"><b>Datos para transferir</b><br>Alias: <b>${t.alias}</b>${t.cbu?"<br>CVU: "+t.cbu:""}${t.titular?"<br>Titular: "+t.titular:""}${t.banco?"<br>Banco: "+t.banco:""}<br><small>Después enviá el comprobante por WhatsApp.</small></div>`}
 
 /* ---- Zonas y envíos (mapa de entrega) ---- */
 const ZONAS=[{"id":"caba","nombre":"CABA","costo":3000,"color":"#5f87a0","rings":[[[-58.5001,-34.55039],[-58.53066,-34.61512],[-58.52937,-34.65353],[-58.51961,-34.66067],[-58.46132,-34.70544],[-58.42466,-34.66243],[-58.41248,-34.65855],[-58.40681,-34.66044],[-58.40281,-34.65977],[-58.39835,-34.6621],[-58.39196,-34.66263],[-58.39041,-34.66094],[-58.38857,-34.66097],[-58.38518,-34.65818],[-58.37706,-34.65737],[-58.37475,-34.65741],[-58.36938,-34.65391],[-58.36917,-34.65176],[-58.36436,-34.64872],[-58.36204,-34.64858],[-58.35688,-34.64449],[-58.35852,-34.64075],[-58.35234,-34.6363],[-58.35242,-34.6339],[-58.35379,-34.62952],[-58.36495,-34.62303],[-58.36815,-34.59746],[-58.37358,-34.58098],[-58.38165,-34.57893],[-58.38852,-34.57703],[-58.39127,-34.57547],[-58.39496,-34.5742],[-58.43049,-34.55272],[-58.4583,-34.53816],[-58.46568,-34.53441],[-58.49272,-34.54671],[-58.49847,-34.54947],[-58.5001,-34.55039]]]},{"id":"z1","nombre":"Provincia Zona 1","costo":6000,"color":"#e6a841","rings":[[[-58.55375,-34.49563],[-58.5613,-34.50468],[-58.56613,-34.50855],[-58.57094,-34.52425],[-58.57976,-34.53999],[-58.5875,-34.56088],[-58.59085,-34.56882],[-58.59376,-34.57196],[-58.61917,-34.60022],[-58.62707,-34.6104],[-58.63531,-34.62],[-58.62443,-34.6411],[-58.62847,-34.64789],[-58.63084,-34.66138],[-58.60564,-34.66148],[-58.58444,-34.67976],[-58.56204,-34.68463],[-58.51294,-34.72245],[-58.50522,-34.72866],[-58.4999,-34.73656],[-58.47298,-34.77057],[-58.46169,-34.77635],[-58.45727,-34.78213],[-58.43959,-34.8044],[-58.40492,-34.78749],[-58.39805,-34.78044],[-58.34792,-34.75534],[-58.3192,-34.73945],[-58.2995,-34.72883],[-58.30207,-34.7252],[-58.27422,-34.70163],[-58.27869,-34.69552],[-58.28512,-34.69116],[-58.29259,-34.68792],[-58.32323,-34.67871],[-58.3307,-34.67543],[-58.33284,-34.67324],[-58.32314,-34.66413],[-58.33662,-34.65319],[-58.34151,-34.64578],[-58.34978,-34.63502],[-58.35256,-34.63711],[-58.35852,-34.64075],[-58.35688,-34.64449],[-58.36204,-34.64858],[-58.36436,-34.64872],[-58.36917,-34.65176],[-58.36938,-34.65391],[-58.37475,-34.65741],[-58.38518,-34.65818],[-58.38857,-34.66097],[-58.39101,-34.66098],[-58.39196,-34.66263],[-58.39835,-34.6621],[-58.40345,-34.65957],[-58.40681,-34.66044],[-58.41248,-34.65855],[-58.42466,-34.66243],[-58.46132,-34.70544],[-58.52937,-34.65353],[-58.5306,-34.61338],[-58.5001,-34.55039],[-58.46568,-34.53441],[-58.46138,-34.53007],[-58.46687,-34.52681],[-58.4697,-34.52165],[-58.47925,-34.50053],[-58.48148,-34.47916],[-58.48903,-34.47265],[-58.4986,-34.46725],[-58.50281,-34.46895],[-58.51371,-34.47483],[-58.55216,-34.49442],[-58.55375,-34.49563]]]},{"id":"z2","nombre":"Provincia Zona 2","costo":9000,"color":"#d87c63","rings":[[[-58.13192,-34.80099],[-58.13305,-34.80082],[-58.12876,-34.79786],[-58.15091,-34.77982],[-58.19348,-34.74961],[-58.22558,-34.72281],[-58.22009,-34.71716],[-58.22867,-34.70545],[-58.24274,-34.71236],[-58.25699,-34.707],[-58.27414,-34.70163],[-58.30199,-34.7252],[-58.29941,-34.72883],[-58.3582,-34.76067],[-58.39796,-34.78044],[-58.40215,-34.78718],[-58.43476,-34.8024],[-58.46161,-34.77635],[-58.47289,-34.77057],[-58.50513,-34.72866],[-58.56195,-34.68463],[-58.58435,-34.67976],[-58.60555,-34.66148],[-58.63076,-34.66138],[-58.6297,-34.65191],[-58.62838,-34.64789],[-58.6261,-34.64451],[-58.62434,-34.6411],[-58.63522,-34.62],[-58.59144,-34.56996],[-58.57976,-34.53999],[-58.57085,-34.52425],[-58.56605,-34.50855],[-58.5626,-34.50378],[-58.55207,-34.49442],[-58.50272,-34.46895],[-58.49851,-34.46725],[-58.5478,-34.42766],[-58.65903,-34.37894],[-58.72701,-34.30467],[-58.81314,-34.34514],[-58.90103,-34.44062],[-58.92715,-34.47632],[-58.84377,-34.51673],[-58.81219,-34.56763],[-58.8218,-34.58289],[-58.9914,-34.56424],[-59.01337,-34.6089],[-58.85346,-34.66854],[-58.85483,-34.69507],[-58.83218,-34.70693],[-58.80196,-34.6787],[-58.77999,-34.68548],[-58.86994,-34.78592],[-58.84042,-34.80847],[-58.75733,-34.7137],[-58.6627,-34.77618],[-58.68536,-34.85172],[-58.65171,-34.87482],[-58.63523,-34.8551],[-58.58923,-34.86919],[-58.65308,-34.92438],[-58.62287,-34.96603],[-58.5288,-34.92213],[-58.43679,-34.84158],[-58.41825,-34.85679],[-58.40658,-34.94633],[-58.34684,-34.93676],[-58.35233,-34.84834],[-58.32212,-34.81734],[-58.2926,-34.84947],[-58.24934,-34.82636],[-58.20745,-34.87257],[-58.14359,-34.81283],[-58.13192,-34.80099]]]}];
@@ -671,7 +694,9 @@ async function sendRev(){const nombre=$("#rn").value.trim(),comentario=$("#rc").
   $("#rn").value="";$("#rc").value="";setStars(0);msg.style.color="#25a24a";msg.textContent="¡Gracias por tu reseña! Ya se está guardando y aparecerá en breve."}
  catch(e){msg.style.color="var(--coral)";msg.textContent="No se pudo enviar ahora. Probá de nuevo en unos segundos."}
  btn.disabled=false;btn.textContent="Enviar reseña"}
-async function init(){save();const h=location.hash.slice(1);go(["productos","carrito","contacto","cuenta"].includes(h)?h:"inicio");loadRevs();
+async function init(){save();const h=location.hash.slice(1);const startV=["productos","carrito","contacto","cuenta"].includes(h)?h:"inicio";
+ try{history.replaceState({view:startV},"","#"+startV)}catch(e){}
+ go(startV,true);loadRevs();
  if(sb){try{const {data}=await sb.auth.getSession();if(data&&data.session&&data.session.user){user=data.session.user;await loadUserData();if($("#v-cuenta").classList.contains("on"))drawCuenta();if($("#v-carrito").classList.contains("on"))drawC()}}catch(e){}}
  let rows=null;
  if(SHEET_CSV){try{const r=await fetch(SHEET_CSV+(SHEET_CSV.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;rows=parseCSV(await r.text());try{localStorage.setItem("prods",JSON.stringify(rows))}catch(e){}}catch(e){try{rows=JSON.parse(localStorage.getItem("prods")||"null")}catch(e2){}}}
