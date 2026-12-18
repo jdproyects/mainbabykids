@@ -56,6 +56,7 @@ h2.t{font-size:15px;letter-spacing:2.5px;text-transform:uppercase;text-align:cen
 .btn{background:var(--ac);color:var(--acx);border:0;border-radius:12px;padding:13px 16px;font-weight:600;width:100%;display:block;text-align:center;text-decoration:none}
 .btn.s{display:inline-block;width:auto;padding:11px 20px}
 .btn.ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);color:#fff}
+.btn.mp{background:#009ee3;color:#fff}
 .btn.arrep{background:var(--card);color:var(--tx);border:2px solid var(--ac);margin-top:14px;font-weight:700}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:700px){.cats{grid-template-columns:repeat(3,1fr)}}
 .cat{border:0;border-radius:16px;padding:20px 10px;color:var(--tx);text-align:center;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--sky)}
@@ -179,7 +180,7 @@ label{font-size:14px;color:var(--mut)}
  <p class="note">¿Dudas con el talle? Escribinos por WhatsApp y te ayudamos.</p>
  <h2 class="t">Zonas de entrega</h2><div class="ib"><div id="zmap"></div><p class="note" style="margin:8px 0 0">Pedidos hechos antes de las 20 hs se entregan al día siguiente. Fuera del mapa enviamos por Correo Argentino.</p></div>
  <h2 class="t">Cómo comprar</h2>
- <div class="info"><div class="ib">1. Elegí tus prendas y agregalas al carrito.</div><div class="ib">2. Iniciá sesión o creá tu cuenta (requisito para confirmar tu pedido y acceder al beneficio de 1.ª compra).</div><div class="ib">3. Enviamos tu pedido por WhatsApp y lo coordinamos con vos.</div></div>
+ <div class="info"><div class="ib">1. Elegí tus prendas y agregalas al carrito.</div><div class="ib">2. Iniciá sesión o creá tu cuenta (requisito para confirmar tu pedido y acceder al beneficio de 1.ª compra).</div><div class="ib">3. Enviamos tu pedido por WhatsApp o pagás directo con Mercado Pago.</div></div>
  <h2 class="t">Opiniones de clientes</h2>
  <div class="revs-wrap" id="revs"></div>
  <div class="ib rev-form">
@@ -427,7 +428,7 @@ function setPromo(ch){promoChoice=ch;drawC()}
 function qty(k,d){const c=cart.find(x=>x.k==k);c.q=Math.min(c.q+d,stk(PRODUCTS.find(p=>p.id==c.id),c.t));if(c.q<=0)cart=cart.filter(x=>x.k!=k);save();drawC()}
 function openCart(){go("carrito")}
 function pay(){const el=document.querySelector('input[name=pg]:checked');if(!el)return;const m=el.value=="m",t=CFG.transferencia;
- $("#pi").innerHTML=m?`<div class="box">Te enviamos el link de pago de Mercado Pago por WhatsApp (podés pagar con dinero en cuenta, débito o crédito en cuotas).${CFG.mercadopago?`<br><a href="${CFG.mercadopago}" target="_blank" rel="noopener">Pagar ahora con Mercado Pago</a>`:""}</div>`
+ $("#pi").innerHTML=m?`<div class="box">Al confirmar el pedido se genera tu link de pago de <b>Mercado Pago</b> con el monto exacto (podés pagar con dinero en cuenta, débito o crédito en cuotas).</div>`
  :`<div class="box"><b>Datos para transferir</b><br>Alias: <b>${t.alias}</b>${t.cbu?"<br>CVU: "+t.cbu:""}${t.titular?"<br>Titular: "+t.titular:""}${t.banco?"<br>Banco: "+t.banco:""}<br><small>Después enviá el comprobante por WhatsApp.</small></div>`}
 
 /* ---- Zonas y envíos (mapa de entrega) ---- */
@@ -507,7 +508,7 @@ function drawC(){const el=$("#pC");if(!el)return;
  <label>Forma de pago</label>
  <label class="opt"><input type="radio" name="pg" value="t" checked onchange="pay()"> Transferencia bancaria</label>
  <label class="opt"><input type="radio" name="pg" value="m" onchange="pay()"> Mercado Pago (tarjeta, débito o dinero en cuenta)</label>
- <div id="pi"></div><div id="res"></div><button class="btn" onclick="send()">Enviar pedido por WhatsApp</button>`;
+ <div id="pi"></div><div id="res"></div><div id="mp-out"></div><button class="btn" id="send-btn" onclick="send()">Confirmar pedido</button>`;
  if(Object.keys(sv).some(k=>sv[k])){Object.keys(sv).forEach(i=>$("#"+i).value=sv[i])}
  else if(profile){$("#fn").value=profile.nombre||"";$("#ft").value=profile.telefono||"";$("#fd").value=profile.direccion||"";$("#fl").value=profile.localidad||"";$("#fx").value=profile.referencias||""}
  if(pm&&pm.value=="m")document.querySelector('input[name=pg][value=m]').checked=true;
@@ -536,29 +537,53 @@ async function send(){
  const env=freeShip?0:rawEnv;
  const totalFinal=sub-disc+env;
  const cod="M"+Math.floor(1000+Math.random()*9000);
+ const itemsData=cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return{id:p.id,nombre:p.producto+" "+p.modelo,marca:p.marca,talle:c.t,cantidad:c.q,precio:p.precio}});
 
- // 1) Armamos el mensaje y la URL de WhatsApp ANTES de cualquier await
  let t="¡Hola! Quiero hacer este pedido en "+CFG.nombre+" (#"+cod+"):\n\n"+cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `• ${c.q} x ${p.categoria} – ${p.producto} ${p.modelo} (${p.marca}), ${p.usado?"USADA, ":""}talle ${c.t}: ${money(p.precio*c.q)}`}).join("\n")+`\n\nSubtotal: ${money(sub)}`;
  if(disc>0)t+=`\nDescuento 1.ª compra (5%): -${money(disc)}`;
  if(ship.tipo=="zona")t+=`\nEnvío (${ship.z.nombre}): ${freeShip?"GRATIS (1.ª compra)":money(env)}\nEntrega estimada: ${entrega()}`;else if(ship.tipo=="correo")t+=`\nEnvío por Correo Argentino: costo a confirmar`;else t+=`\nEnvío: a confirmar (no se pudo ubicar la dirección)`;
  t+=`\nTotal${ship.tipo=="zona"?"":" (sin envío)"}: ${money(totalFinal)}\nForma de pago: ${m?"Mercado Pago":"Transferencia bancaria"}\n\nNombre: ${n}\nTeléfono: ${te}\nDirección: ${ship.tipo=="pend"?ship.dir:ship.dir+" (escribió: "+d+(l?", "+l:"")+")"}${x?"\nReferencias: "+x:""}`;
  const waUrl=wa(t);
 
- // 2) Abrimos WhatsApp en el acto (evita bloqueo de pop-up en celulares)
- const win=window.open(waUrl,"_blank");
+ const mpOut=$("#mp-out");
+ const sbtn=$("#send-btn");
+ if(sbtn){sbtn.disabled=true;sbtn.textContent="Procesando pedido…"}
 
- // 3) Respaldo directo por si el celular igual bloqueó la pestaña
- const pi=$("#pi");
- if(!win&&pi){
-  pi.insertAdjacentHTML("afterend",`<div class="box" style="border-color:#25a24a;text-align:center"><b>¡Pedido #${cod} listo!</b><br>Si no se abrió WhatsApp automáticamente, tocá este botón:<br><br><a class="btn" style="background:#25a24a;color:#fff" href="${waUrl}" target="_blank" rel="noopener">Abrir WhatsApp ahora</a></div>`);
- }
-
- // 4) Guardamos en Supabase en segundo plano
+ // Guardar en Supabase
  if(sb&&user){try{
-  const itemsData=cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return{id:p.id,nombre:p.producto+" "+p.modelo,marca:p.marca,talle:c.t,cantidad:c.q,precio:p.precio}});
   await sb.from("pedidos").insert({user_id:user.id,codigo_pedido:cod,items:itemsData,subtotal:sub,envio_costo:env,envio_zona:freeShip?ship.z.nombre+" (Envío gratis 1.ª compra)":(ship.tipo=="zona"?ship.z.nombre:(ship.tipo=="correo"?"Correo Argentino":"A confirmar")),total:totalFinal,estado:"Recibido",nombre:n,telefono:te,direccion:d,localidad:l,referencias:x,metodo_pago:m?"Mercado Pago":"Transferencia bancaria"});
   await loadOrders();
  }catch(e){}}
+
+ // Si eligió Mercado Pago, generamos el link de Checkout Pro
+ if(m){
+  if(mpOut)mpOut.innerHTML=`<div class="box">Generando tu link de pago en Mercado Pago…</div>`;
+  try{
+   const resp=await fetch(SB_URL+"/functions/v1/crear-pago",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+SB_KEY,"apikey":SB_KEY},
+    body:JSON.stringify({codigo_pedido:cod,items:itemsData,envio_costo:env,descuento:disc,email:user.email||""})
+   });
+   const data=await resp.json();
+   if(data&&data.init_point){
+    if(mpOut)mpOut.innerHTML=`<div class="box" style="border-color:#009ee3;text-align:center"><b>¡Pedido #${cod} guardado!</b><br><br><a class="btn mp" href="${data.init_point}" target="_blank" rel="noopener">Pagar ahora con Mercado Pago</a><br><a class="btn" style="background:#25a24a;color:#fff" href="${waUrl}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>`;
+   }else{
+    if(mpOut)mpOut.innerHTML=`<div class="box" style="border-color:var(--coral)">No se pudo generar el link automático (${esc((data&&data.error)||"error")}). Podés enviarnos el pedido por WhatsApp y te pasamos el link al toque:<br><br><a class="btn" style="background:#25a24a;color:#fff" href="${waUrl}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>`;
+   }
+  }catch(e){
+   if(mpOut)mpOut.innerHTML=`<div class="box" style="border-color:var(--coral)">Error de conexión con Mercado Pago. Envianos tu pedido por WhatsApp:<br><br><a class="btn" style="background:#25a24a;color:#fff" href="${waUrl}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>`;
+  }
+  if(sbtn){sbtn.disabled=false;sbtn.textContent="Confirmar pedido"}
+  if(mpOut)mpOut.scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
+
+ // Transferencia bancaria: abre WhatsApp directo
+ const win=window.open(waUrl,"_blank");
+ if(mpOut){
+  mpOut.innerHTML=`<div class="box" style="border-color:#25a24a;text-align:center"><b>¡Pedido #${cod} listo!</b><br>${win?"":"Si no se abrió WhatsApp automáticamente, tocá este botón:<br><br>"}<a class="btn" style="background:#25a24a;color:#fff" href="${waUrl}" target="_blank" rel="noopener">Abrir WhatsApp ahora</a></div>`;
+ }
+ if(sbtn){sbtn.disabled=false;sbtn.textContent="Confirmar pedido"}
 }
 
 /* ---- Botón de Arrepentimiento y Legales (sin exigir login) ---- */
