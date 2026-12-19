@@ -221,8 +221,8 @@ label{font-size:14px;color:var(--mut)}
  <div class="ib"><b>WhatsApp</b><br><span id="phone"></span></div>
  <div class="ib"><b>Email</b><br><a id="mailC" style="text-decoration:none;font-weight:600"></a></div>
  <div class="ib"><b>Instagram</b><br><a id="igT" target="_blank" rel="noopener" style="text-decoration:none;font-weight:600">@mian.babykids</a></div>
- <div class="ib"><b>Formas de pago</b><br>Transferencia bancaria y Mercado Pago</div>
- <div class="ib"><b>Envíos</b><br>CABA y GBA (según mapa): entrega al día siguiente comprando antes de las 20 hs. Resto del país: Correo Argentino.</div></div>
+ <div class="ib"><b>Formas de pago</b><br>Transferencia bancaria, Mercado Pago y efectivo (retirando o contra entrega en zona)</div>
+ <div class="ib"><b>Envíos</b><br>CABA y GBA (según mapa): entrega al día siguiente comprando antes de las 20 hs. Resto del país: Correo Argentino. También podés retirar sin costo en Almagro, CABA.</div></div>
  <a class="btn" style="margin-top:12px" id="waC" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
  <a class="btn ig" style="margin-top:10px" id="igC" target="_blank" rel="noopener">Seguinos en Instagram</a>
  <a class="btn" style="margin-top:10px;background:var(--sky);color:var(--tx)" id="mapL" target="_blank" rel="noopener">Ver ubicación en Google Maps</a>
@@ -430,8 +430,8 @@ const isFirstPurchase=()=>!!(user&&orders&&orders.length===0);
 function setPromo(ch){promoChoice=ch;drawC()}
 function qty(k,d){const c=cart.find(x=>x.k==k);c.q=Math.min(c.q+d,stk(PRODUCTS.find(p=>p.id==c.id),c.t));if(c.q<=0)cart=cart.filter(x=>x.k!=k);save();drawC()}
 function openCart(){go("carrito")}
-function pay(){const el=document.querySelector('input[name=pg]:checked');if(!el)return;const m=el.value=="m",t=CFG.transferencia;
- $("#pi").innerHTML=m?`<div class="box">Al confirmar el pedido se genera tu link de pago de <b>Mercado Pago</b> con el monto exacto (podés pagar con dinero en cuenta, débito o crédito en cuotas).</div>`
+function pay(){const el=document.querySelector('input[name=pg]:checked');if(!el)return;const m=el.value=="m",c=el.value=="e",t=CFG.transferencia;
+ $("#pi").innerHTML=c?`<div class="box">${entMode=="retiro"?"Pagás <b>en efectivo</b> cuando retirás tu pedido en Almagro, CABA.":"Pagás <b>en efectivo</b> al recibir tu pedido (disponible dentro de las zonas del mapa)."} Coordinamos día y horario por WhatsApp.</div>`:m?`<div class="box">Al confirmar el pedido se genera tu link de pago de <b>Mercado Pago</b> con el monto exacto (podés pagar con dinero en cuenta, débito o crédito en cuotas).</div>`
  :`<div class="box"><b>Datos para transferir</b><br>Alias: <b>${t.alias}</b>${t.cbu?"<br>CVU: "+t.cbu:""}${t.titular?"<br>Titular: "+t.titular:""}${t.banco?"<br>Banco: "+t.banco:""}<br><small>Después enviá el comprobante por WhatsApp.</small></div>`}
 
 /* ---- Zonas y envíos (mapa de entrega) ---- */
@@ -458,7 +458,8 @@ function mapSVG(pt){const big=ZONAS[ZONAS.length-1].rings[0];const xs=big.map(p=
  const pin=pt?`<circle cx="${X(pt[0])}" cy="${Y(pt[1])}" r="9" fill="#263749" fill-opacity=".25"/><circle cx="${X(pt[0])}" cy="${Y(pt[1])}" r="4.5" fill="#263749" stroke="#fff" stroke-width="2"/>`:"";
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de zonas de entrega" style="width:100%;max-width:420px;display:block;margin:8px auto;border-radius:12px;background:#e8eef1">${paths}${pin}</svg>`}
 function zonasHTML(){return ZONAS.map(z=>`<div class="zl"><i style="background:${z.color}"></i><span>${esc(z.nombre)}: <b>${money(z.costo)}</b></span></div>`).join("")+`<div class="zl"><i style="background:#cfd6da"></i><span>Resto del país: Correo Argentino</span></div>`}
-let ship=null,cands=null;
+let ship=null,cands=null,entMode="envio";const RETIRO_DIR="Retiro en Almagro, CABA";
+function setMode(m){entMode=m;ship=m=="retiro"?{tipo:"retiro",dir:RETIRO_DIR}:null;cands=null;drawC()}
 function resetShip(){ship=null;cands=null;showShip()}
 async function calc(){const d=$("#fd").value.trim(),l=$("#fl").value.trim();
  if(!d){$("#ship").innerHTML='<div class="box">Escribí tu calle y número para calcular el envío.</div>';return}
@@ -469,7 +470,7 @@ async function calc(){const d=$("#fd").value.trim(),l=$("#fl").value.trim();
  cands=c;if(c.length==1)choose(0);else showShip()}
 function choose(i){const c=cands[i],z=zoneOf(c.lat,c.lng);ship=z?{tipo:"zona",z,costo:z.costo,dir:c.txt,lat:c.lat,lng:c.lng}:{tipo:"correo",dir:c.txt,lat:c.lat,lng:c.lng};showShip()}
 function showShip(){const el=$("#ship");if(!el)return;let h="";
- if(ship){h=ship.tipo=="zona"?`<div class="box"><b>${esc(ship.z.nombre)}</b> · Envío ${money(ship.costo)}<br>Dirección: ${esc(ship.dir)}<br>Entrega estimada: <b>${entrega()}</b><br><small>Comprando antes de las ${ENVIO.horaCorte} hs se entrega al día siguiente; después de esa hora, al siguiente.</small></div>${mapSVG([ship.lng,ship.lat])}<div class="note">Si la dirección no es correcta, corregila y tocá “Calcular envío” de nuevo.</div>`
+ if(ship){h=ship.tipo=="retiro"?`<div class="box"><b>Retiro en Almagro, CABA</b> · Sin costo de envío<br><small>Te pasamos la dirección exacta y coordinamos día y horario por WhatsApp.</small></div>`:ship.tipo=="zona"?`<div class="box"><b>${esc(ship.z.nombre)}</b> · Envío ${money(ship.costo)}<br>Dirección: ${esc(ship.dir)}<br>Entrega estimada: <b>${entrega()}</b><br><small>Comprando antes de las ${ENVIO.horaCorte} hs se entrega al día siguiente; después de esa hora, al siguiente.</small></div>${mapSVG([ship.lng,ship.lat])}<div class="note">Si la dirección no es correcta, corregila y tocá “Calcular envío” de nuevo.</div>`
  :ship.tipo=="correo"?`<div class="box">Tu dirección (${esc(ship.dir)}) está fuera de nuestra zona de entrega rápida. <b>Se envía por Correo Argentino</b>: el costo depende del destino y te lo confirmamos por WhatsApp.</div>`
  :`<div class="box">No pudimos ubicar tu dirección automáticamente. Podés enviar igual el pedido y te confirmamos el envío por WhatsApp.${ship.err?"<br><small>(No hay conexión con el buscador de direcciones.)</small>":""}</div>`}
  else if(cands&&cands.length>1)h=`<div class="box"><b>Elegí tu dirección:</b></div>`+cands.map((c,i)=>`<label class="opt"><input type="radio" name="dc" onchange="choose(${i})"> ${esc(c.txt)}</label>`).join("");
@@ -482,7 +483,7 @@ function res(){const el=$("#res");if(!el)return;const s=tot(),rawE=ship&&ship.ti
  el.innerHTML=`<div class="sum">
   <div><span>Subtotal</span><span>${money(s)}</span></div>
   ${disc>0?`<div class="disc"><span>Descuento 1.ª compra (5%)</span><span>−${money(disc)}</span></div>`:""}
-  <div><span>Envío</span><span>${freeShip?'<b style="color:#25a24a">GRATIS (1.ª compra)</b>':(e!=null?money(e):(ship?"a confirmar":"se calcula con tu dirección"))}</span></div>
+  <div><span>Envío</span><span>${freeShip?'<b style="color:#25a24a">GRATIS (1.ª compra)</b>':(ship&&ship.tipo=="retiro"?"Retiro en Almagro · sin costo":(e!=null?money(e):(ship?"a confirmar":"se calcula con tu dirección")))}</span></div>
   <div class="tt"><span>Total</span><span>${money(s-disc+(e||0))}</span></div>
  </div>`}
 
@@ -497,31 +498,38 @@ function drawC(){const el=$("#pC");if(!el)return;
   return;
  }
  const first=isFirstPurchase();
- const promoHTML=first?`<div class="promo-box"><b>🎉 ¡Es tu primera compra! Elegí tu beneficio:</b><div class="promo-opts"><button type="button" class="${promoChoice==="5off"?"on":""}" onclick="setPromo('5off')">5% de descuento</button><button type="button" class="${promoChoice==="free"?"on":""}" onclick="setPromo('free')">Envío gratis (mapa)</button></div>${promoChoice==="free"?`<div class="note" style="margin-top:6px">Válido dentro de las zonas del mapa. Si es por Correo Argentino, te recomendamos elegir 5% OFF.</div>`:""}</div>`:"";
+ const promoHTML=first?`<div class="promo-box"><b>🎉 ¡Es tu primera compra! Elegí tu beneficio:</b><div class="promo-opts"><button type="button" class="${promoChoice==="5off"?"on":""}" onclick="setPromo('5off')">5% de descuento</button><button type="button" class="${promoChoice==="free"?"on":""}" onclick="setPromo('free')">Envío gratis (mapa)</button></div>${promoChoice==="free"?`<div class="note" style="margin-top:6px">Válido dentro de las zonas del mapa. Si es por Correo Argentino o retirás en Almagro, te recomendamos elegir 5% OFF.</div>`:""}</div>`:"";
  el.innerHTML=`${itemsHTML}${promoHTML}`+
  (profile?`<div class="note" style="margin-top:8px;color:#25a24a">✓ Datos precargados desde tu cuenta (podés editarlos si enviás a otra dirección).</div>`:"")+
  `<label style="display:block;margin-top:14px">Nombre y apellido</label><input id="fn" autocomplete="name">
  <label>Teléfono</label><input id="ft" type="tel" autocomplete="tel">
+ <label style="display:block;margin-top:6px">¿Cómo querés recibir tu pedido?</label>
+ <label class="opt"><input type="radio" name="dm" value="e" ${entMode!=="retiro"?"checked":""} onchange="setMode('envio')"> Envío a domicilio</label>
+ <label class="opt"><input type="radio" name="dm" value="r" ${entMode==="retiro"?"checked":""} onchange="setMode('retiro')"> Retirar en Almagro, CABA (sin costo)</label>
+ <div id="envBox" ${entMode==="retiro"?'style="display:none"':""}>
  <label>Dirección de entrega</label>
  <input id="fd" placeholder="Calle y número (ej. Av. Corrientes 1234)" autocomplete="address-line1" oninput="resetShip()">
  <input id="fl" placeholder="Localidad o barrio (ej. Lanús)" autocomplete="address-level2" oninput="resetShip()">
  <input id="fx" placeholder="Piso, depto, referencias (opcional)">
- <button class="btn ghost" style="margin-bottom:8px" onclick="calc()">Calcular envío</button>
+ <button class="btn ghost" style="margin-bottom:8px" onclick="calc()">Calcular envío</button></div>
  <div id="ship"></div>
  <label>Forma de pago</label>
  <label class="opt"><input type="radio" name="pg" value="t" checked onchange="pay()"> Transferencia bancaria</label>
  <label class="opt"><input type="radio" name="pg" value="m" onchange="pay()"> Mercado Pago (tarjeta, débito o dinero en cuenta)</label>
+ <label class="opt"><input type="radio" name="pg" value="e" onchange="pay()"> Efectivo (retirando o contra entrega en zona)</label>
  <div id="pi"></div><div id="res"></div><div id="mp-out"></div><button class="btn" id="send-btn" onclick="send()">Confirmar pedido</button>`;
  if(Object.keys(sv).some(k=>sv[k])){Object.keys(sv).forEach(i=>$("#"+i).value=sv[i])}
  else if(profile){$("#fn").value=profile.nombre||"";$("#ft").value=profile.telefono||"";$("#fd").value=profile.direccion||"";$("#fl").value=profile.localidad||"";$("#fx").value=profile.referencias||""}
- if(pm&&pm.value=="m")document.querySelector('input[name=pg][value=m]').checked=true;
+ if(pm&&pm.value!="t")document.querySelector('input[name=pg][value='+pm.value+']').checked=true;
+ if(entMode==="retiro")ship={tipo:"retiro",dir:RETIRO_DIR};
  pay();showShip()}
 
 async function send(){
  if(!user){go("cuenta");return}
  const n=$("#fn").value.trim(),te=$("#ft").value.trim(),d=$("#fd").value.trim(),l=$("#fl").value.trim(),x=$("#fx").value.trim();
  ["fn","ft","fd"].forEach(i=>$("#"+i).style.borderColor="var(--line)");
- const bad=[["fn",n],["ft",te],["fd",d]].filter(a=>!a[1]);
+ const retiro=entMode==="retiro";if(retiro)ship={tipo:"retiro",dir:RETIRO_DIR};
+ const bad=[["fn",n],["ft",te]].concat(retiro?[]:[["fd",d]]).filter(a=>!a[1]);
  if(bad.length){
   bad.forEach(a=>$("#"+a[0]).style.borderColor="var(--coral)");
   $("#"+bad[0][0]).scrollIntoView({behavior:"smooth",block:"center"});
@@ -533,7 +541,9 @@ async function send(){
   $("#ship").scrollIntoView({behavior:"smooth",block:"center"});
   return;
  }
- const m=document.querySelector('input[name=pg]:checked').value=="m",sub=tot(),rawEnv=ship.tipo=="zona"?ship.costo:0;
+ const pv=document.querySelector('input[name=pg]:checked').value,m=pv=="m",pmLabel=m?"Mercado Pago":(pv=="e"?"Efectivo":"Transferencia bancaria");
+ if(pv=="e"&&ship.tipo!="retiro"&&ship.tipo!="zona"){$("#pi").innerHTML='<div class="box" style="border-color:var(--coral);color:var(--coral)">El pago en efectivo está disponible para <b>retiro en Almagro</b> o entregas dentro de las <b>zonas del mapa</b>. Para envíos por Correo Argentino elegí transferencia o Mercado Pago.</div>';$("#pi").scrollIntoView({behavior:"smooth",block:"center"});return}
+ const sub=tot(),rawEnv=ship.tipo=="zona"?ship.costo:0;
  const first=isFirstPurchase();
  const disc=(first&&promoChoice==="5off")?Math.round(sub*0.05):0;
  const freeShip=(first&&promoChoice==="free"&&ship.tipo=="zona");
@@ -542,10 +552,11 @@ async function send(){
  const cod="M"+Math.floor(1000+Math.random()*9000);
  const itemsData=cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return{id:p.id,nombre:p.producto+" "+p.modelo,marca:p.marca,talle:c.t,cantidad:c.q,precio:p.precio}});
 
+ const dirTxt=ship.tipo=="retiro"?"\nModalidad: Retiro en Almagro, CABA":"\nDirección: "+(ship.tipo=="pend"?ship.dir:ship.dir+" (escribió: "+d+(l?", "+l:"")+")")+(x?"\nReferencias: "+x:"");
  let t="¡Hola! Quiero hacer este pedido en "+CFG.nombre+" (#"+cod+"):\n\n"+cart.map(c=>{const p=PRODUCTS.find(x=>x.id==c.id);return `• ${c.q} x ${p.categoria} – ${p.producto} ${p.modelo} (${p.marca}), ${p.usado?"USADA, ":""}talle ${c.t}: ${money(p.precio*c.q)}`}).join("\n")+`\n\nSubtotal: ${money(sub)}`;
  if(disc>0)t+=`\nDescuento 1.ª compra (5%): -${money(disc)}`;
- if(ship.tipo=="zona")t+=`\nEnvío (${ship.z.nombre}): ${freeShip?"GRATIS (1.ª compra)":money(env)}\nEntrega estimada: ${entrega()}`;else if(ship.tipo=="correo")t+=`\nEnvío por Correo Argentino: costo a confirmar`;else t+=`\nEnvío: a confirmar (no se pudo ubicar la dirección)`;
- t+=`\nTotal${ship.tipo=="zona"?"":" (sin envío)"}: ${money(totalFinal)}\nForma de pago: ${m?"Mercado Pago":"Transferencia bancaria"}\n\nNombre: ${n}\nTeléfono: ${te}\nDirección: ${ship.tipo=="pend"?ship.dir:ship.dir+" (escribió: "+d+(l?", "+l:"")+")"}${x?"\nReferencias: "+x:""}`;
+ if(ship.tipo=="retiro")t+=`\nRetiro en Almagro, CABA (sin costo de envío). Coordinamos día y horario por este chat.`;else if(ship.tipo=="zona")t+=`\nEnvío (${ship.z.nombre}): ${freeShip?"GRATIS (1.ª compra)":money(env)}\nEntrega estimada: ${entrega()}`;else if(ship.tipo=="correo")t+=`\nEnvío por Correo Argentino: costo a confirmar`;else t+=`\nEnvío: a confirmar (no se pudo ubicar la dirección)`;
+ t+=`\nTotal${ship.tipo=="zona"||ship.tipo=="retiro"?"":" (sin envío)"}: ${money(totalFinal)}\nForma de pago: ${pmLabel}\n\nNombre: ${n}\nTeléfono: ${te}${dirTxt}`;
  const waUrl=wa(t);
 
  const mpOut=$("#mp-out");
@@ -554,7 +565,7 @@ async function send(){
 
  // Guardar en Supabase
  if(sb&&user){try{
-  await sb.from("pedidos").insert({user_id:user.id,codigo_pedido:cod,items:itemsData,subtotal:sub,envio_costo:env,envio_zona:freeShip?ship.z.nombre+" (Envío gratis 1.ª compra)":(ship.tipo=="zona"?ship.z.nombre:(ship.tipo=="correo"?"Correo Argentino":"A confirmar")),total:totalFinal,estado:"Recibido",nombre:n,telefono:te,direccion:d,localidad:l,referencias:x,metodo_pago:m?"Mercado Pago":"Transferencia bancaria"});
+  await sb.from("pedidos").insert({user_id:user.id,codigo_pedido:cod,items:itemsData,subtotal:sub,envio_costo:env,envio_zona:ship.tipo=="retiro"?"Retiro en Almagro":freeShip?ship.z.nombre+" (Envío gratis 1.ª compra)":(ship.tipo=="zona"?ship.z.nombre:(ship.tipo=="correo"?"Correo Argentino":"A confirmar")),total:totalFinal,estado:"Recibido",nombre:n,telefono:te,direccion:retiro?"Retiro en Almagro, CABA":d,localidad:retiro?"":l,referencias:retiro?"":x,metodo_pago:pmLabel});
   await loadOrders();
  }catch(e){}}
 
