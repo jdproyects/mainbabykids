@@ -324,6 +324,11 @@ function subNews(e){e.preventDefault();const em=$("#nemail").value.trim(),m=$("#
  m.style.color="#25a24a";m.textContent="¡Gracias por suscribirte! Te avisaremos de novedades y promos.";$("#nemail").value=""}
 $("#cats").innerHTML=CATS.map((c,i)=>`<button class="cat ${i%2?"":"g"}" onclick="cat='${c[0]}';go('productos')">${c[0]}<small>${c[1]}</small></button>`).join("")+`<button class="cat u" onclick="cat='${USED}';go('productos')">${USED}<small>Ropa usada en excelente estado · Feria americana</small></button>`;
 
+const prodHash=id=>"producto/"+encodeURIComponent(id);
+const hashId=h=>{if(!h.startsWith("producto/"))return null;try{return decodeURIComponent(h.slice(9))}catch(e){return null}};
+async function share(){const url=location.origin+location.pathname+"#"+prodHash(cur.id),title=cur.producto+" "+cur.modelo;
+ if(navigator.share){try{await navigator.share({title,url})}catch(e){}return}
+ try{await navigator.clipboard.writeText(url);$("#shr").textContent="¡Link copiado!"}catch(e){prompt("Copiá el link:",url)}}
 function go(v,fromPop){
  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));
  ["inicio","productos","carrito","cuenta","contacto"].forEach(k=>{const el=$("#n-"+k);if(el)el.classList.toggle("on",k==v||(v=="producto"&&k=="productos"))});
@@ -332,12 +337,15 @@ function go(v,fromPop){
  if(v=="cuenta"){drawCuenta()}
  if(!fromPop){
   const curHash=location.hash.slice(1)||"inicio";
-  if(curHash!==v){try{history.pushState({view:v},"","#"+v)}catch(e){}}
+  const next=v=="producto"&&cur?prodHash(cur.id):v;
+  if(curHash!==next){try{history.pushState({view:v},"","#"+next)}catch(e){}}
  }
  scrollTo(0,0);
 }
 window.addEventListener("popstate",()=>{
- const h=location.hash.slice(1);
+ const h=location.hash.slice(1),id=hashId(h);
+ if(id!==null){const p=PRODUCTS.find(x=>x.id==id);if(!p){go("productos",true);return}
+  if(cur!==p){cur=p;selSize=p.talles.length==1?p.talles[0]:null;selImg=0}drawP();go("producto",true);return}
  const v=["inicio","productos","producto","carrito","contacto","cuenta"].includes(h)?h:"inicio";
  go(v,true);
 });
@@ -417,6 +425,7 @@ function drawP(){const p=cur;if(!p)return;const rel=relatedVersions(p);
    ${selSize&&stk(p,selSize)>=1?`<div class="note" style="margin:-6px 0 10px">${stk(p,selSize)<=5?"Quedan "+stk(p,selSize)+(stk(p,selSize)==1?" unidad":" unidades"):"Disponible"}</div>`:""}
    ${relHTML}
    ${out(p)?'<button class="btn" disabled style="opacity:.5">Agotado</button>':'<button class="btn" onclick="add()">Agregar al carrito</button>'}
+   <button type="button" class="btn" id="shr" onclick="share()" style="background:transparent;color:inherit;border:1px solid currentColor;margin-top:8px">Compartir producto</button>
    ${fmtDesc(p)}
   </div>
  </div>`;
@@ -733,7 +742,7 @@ async function sendRev(){const nombre=$("#rn").value.trim(),comentario=$("#rc").
   $("#rn").value="";$("#rc").value="";setStars(0);msg.style.color="#25a24a";msg.textContent="¡Gracias por tu reseña! Ya se está guardando y aparecerá en breve."}
  catch(e){msg.style.color="var(--coral)";msg.textContent="No se pudo enviar ahora. Probá de nuevo en unos segundos."}
  btn.disabled=false;btn.textContent="Enviar reseña"}
-async function init(){save();const h=location.hash.slice(1);const startV=["productos","carrito","contacto","cuenta"].includes(h)?h:"inicio";
+async function init(){save();const h=location.hash.slice(1);const linkId=hashId(h);const startV=linkId!==null?"productos":["productos","carrito","contacto","cuenta"].includes(h)?h:"inicio";
  try{history.replaceState({view:startV},"","#"+startV)}catch(e){}
  go(startV,true);loadRevs();
  if(sb){try{const {data}=await sb.auth.getSession();if(data&&data.session&&data.session.user){user=data.session.user;await loadUserData();if($("#v-cuenta").classList.contains("on"))drawCuenta();if($("#v-carrito").classList.contains("on"))drawC()}}catch(e){}}
@@ -741,7 +750,8 @@ async function init(){save();const h=location.hash.slice(1);const startV=["produ
  if(SHEET_CSV){try{const r=await fetch(SHEET_CSV+(SHEET_CSV.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;rows=parseCSV(await r.text());try{localStorage.setItem("prods",JSON.stringify(rows))}catch(e){}}catch(e){try{rows=JSON.parse(localStorage.getItem("prods")||"null")}catch(e2){}}}
  PRODUCTS=rows?fromRows(rows):(SHEET_CSV?[]:DEMO);
  if(PRODUCTS.length){cart=cart.filter(c=>PRODUCTS.find(p=>p.id==c.id)).map(c=>({...c,q:Math.min(c.q,stk(PRODUCTS.find(p=>p.id==c.id),c.t))})).filter(c=>c.q>0)}
- save();if($("#v-productos").classList.contains("on")){drawFeat();chips();grid()}if($("#v-carrito").classList.contains("on"))drawC()}
+ save();if($("#v-productos").classList.contains("on")){drawFeat();chips();grid()}if($("#v-carrito").classList.contains("on"))drawC();
+ if(linkId!==null&&location.hash=="#productos")openP(linkId)}
 init();
 </script>
 </body>
